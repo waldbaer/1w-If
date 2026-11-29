@@ -41,8 +41,8 @@ class LoggingConfig {
 
  private:
   LogLevel log_level_{kDefaultLogLevel};
-  bool serial_log_enabled_;
-  bool web_log_enabled_;
+  bool serial_log_enabled_{kDefaultSerialLogEnabled};
+  bool web_log_enabled_{kDefaultWebLogEnabled};
 };
 
 }  // namespace config

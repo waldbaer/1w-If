@@ -18,8 +18,6 @@ class OtaSystem {
   auto Loop() -> void;
 
  private:
-  static constexpr char const* kHostname{"1w-If"};
-
   auto SetupOta(ethernet::ConnectionState connection_state) -> void;
 
   logging::StatusLed& status_led_{logging::status_led_g};

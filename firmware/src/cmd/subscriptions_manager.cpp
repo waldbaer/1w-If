@@ -46,7 +46,7 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
     one_wire::OneWireAddress const& device_addr{cmd.param1.param_value.device_id};
 
     logger_.Debug(F("[SubscriptionsManager] Subscribing to device: %s, attribute: %u, interval: %u ms"),
-                  device_addr.Format().c_str(), device_attribute, subscription_interval);
+                  device_addr.Format().c_str(), device_attribute, subscription_interval.value);
 
     ConvertSubscribeToReadCommand(cmd);
 
@@ -79,7 +79,7 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
     one_wire::OneWireAddress::FamilyCode const& family_code{cmd.param2.param_value.family_code};
 
     logger_.Debug(F("[SubscriptionsManager] Subscribing to device family: 0x%X, attribute: %u, interval: %u ms"),
-                  family_code, device_attribute, subscription_interval);
+                  family_code, device_attribute, subscription_interval.value);
 
     ConvertSubscribeToReadCommand(cmd);
 

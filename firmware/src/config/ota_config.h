@@ -32,7 +32,7 @@ class OtaConfig {
 
  private:
   std::uint16_t port_{kDefaultPort};
-  String password_{"1w-If"};
+  String password_{kDefaultPassword};
 };
 
 }  // namespace config

@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Improvements
+* OTA: the device announces its OTA service under its configured hostname.
+
+### Fixes
+* Web interface: security fixes.
+* Logging: output fixes.
+
+
 ## [1.1.0] - 2026-03-15
 
 ### Features

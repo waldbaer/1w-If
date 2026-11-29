@@ -23,11 +23,14 @@ auto OtaSystem::Loop() -> void { ArduinoOTA.handle(); }
 auto OtaSystem::SetupOta(ethernet::ConnectionState connection_state) -> void {
   if (connection_state == ethernet::ConnectionState::kConnected) {
     config::OtaConfig const& ota_config{config::persistency_g.LoadOtaConfig()};
+    // Announce OTA under the configured hostname (same name as sent to the DHCP server)
+    config::EthernetConfig const& ethernet_config{config::persistency_g.LoadEthernetConfig()};
 
-    logger_.Debug(F("[OTA] Ethernet connected. Setup OTA... | Port: %u"), ota_config.GetPort());
+    logger_.Debug(F("[OTA] Ethernet connected. Setup OTA... | Port: %u Hostname: %s"), ota_config.GetPort(),
+                  ethernet_config.GetHostname().c_str());
 
     // OTA Configuration
-    ArduinoOTA.setHostname(kHostname);
+    ArduinoOTA.setHostname(ethernet_config.GetHostname().c_str());
     ArduinoOTA.setPassword(ota_config.GetPassword().c_str());
     ArduinoOTA.setPort(ota_config.GetPort());
 
@@ -53,7 +56,7 @@ auto OtaSystem::SetupOta(ethernet::ConnectionState connection_state) -> void {
       }
     });
 
-    ArduinoOTA.onError([this](ota_error_t error) { logger_.ErrorNoLn(F("[OTA] Error occurred: %X"), error); });
+    ArduinoOTA.onError([this](ota_error_t error) { logger_.Error(F("[OTA] Error occurred: %X"), error); });
 
     ArduinoOTA.begin();
 

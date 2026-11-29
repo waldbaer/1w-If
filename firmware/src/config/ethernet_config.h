@@ -26,7 +26,7 @@ class EthernetConfig {
   auto SetHostname(String hostname) -> void;
 
  private:
-  String hostname_{"owif"};
+  String hostname_{kDefaultHostname};
 };
 
 }  // namespace config

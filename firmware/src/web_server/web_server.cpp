@@ -79,7 +79,7 @@ auto WebServer::Loop() -> void {
   for (SessionsMap::iterator session = sessions_.begin(); session != sessions_.end();) {
     if (session->second.expires_at_ms <= now) {
       logger_.Verbose(F("[WebServer] session expired. Last activity: %s"),
-                      time::TimeUtil::Format(session->second.last_activity_ms));
+                      time::TimeUtil::Format(session->second.last_activity_ms).c_str());
       session = sessions_.erase(session);
     } else {
       ++session;
@@ -148,7 +148,7 @@ auto WebServer::CheckAuthentication(AsyncWebServerRequest* request) -> bool {
           result = true;
         } else {
           logger_.Verbose(F("[WebServer] session expired. Last activity: %s"),
-                          time::TimeUtil::Format(found_session->second.last_activity_ms));
+                          time::TimeUtil::Format(found_session->second.last_activity_ms).c_str());
           sessions_.erase(found_session);  // Session expired
         }
       }
@@ -183,7 +183,7 @@ auto WebServer::HandleLoginGet(AsyncWebServerRequest* request) -> void {
     if (var == kTemplateVarHostname) {
       return String{ETH.getHostname()};
     } else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var);
+      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
       return String{};
     }
   });
@@ -206,7 +206,7 @@ auto WebServer::HandleLoginPost(AsyncWebServerRequest* request) -> void {
 
   String const& user{param_user->value()};
   String const& pass{param_pass->value()};
-  logger_.Debug(F("[WebServer] Checking login from user '%s'"), user);
+  logger_.Debug(F("[WebServer] Checking login from user '%s'"), user.c_str());
 
   config::WebServerConfig const webserver_config{config::persistency_g.LoadWebServerConfig()};
   if (ConstTimeEquals(user, webserver_config.GetUser()) && ConstTimeEquals(pass, webserver_config.GetPassword())) {
@@ -275,13 +275,18 @@ auto WebServer::HandleDashboard(AsyncWebServerRequest* request) -> void {
 
       return String{formatted_board_temperate};
     } else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var);
+      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
       return String{};
     }
   });
 }
 
 auto WebServer::HandleRestart(AsyncWebServerRequest* request) -> void {
+  if (!CheckAuthentication(request)) {
+    RedirectTo(request, "/login");
+    return;
+  }
+
   request->send(ToUnderlying(ResponseCode::OK), kContextTypeHtml, "Restarting... (Reloading page in 5sec)");
 
   restart_time_ = millis() + kRestartDelay;
@@ -492,7 +497,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   }
                   // Unknown
                   else {
-                    logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var);
+                    logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
                     return String();
                   }
                 });
@@ -508,7 +513,7 @@ auto WebServer::HandleOta(AsyncWebServerRequest* request) -> void {
       return String{ETH.getHostname()};
     }  // Unknown
     else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var);
+      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
       return String();
     }
   });
@@ -516,6 +521,11 @@ auto WebServer::HandleOta(AsyncWebServerRequest* request) -> void {
 
 auto WebServer::HandleOtaRequest(AsyncWebServerRequest* request) -> void {
   if (!CheckAuthentication(request)) {
+    // Never finish an update without a valid session: abort a running one (e.g. session expired during the upload).
+    if (Update.isRunning()) {
+      Update.abort();
+      logger_.Warn(F("[WebServer] OTA update aborted: no valid session"));
+    }
     RedirectTo(request, "/login");
     return;
   }
@@ -531,24 +541,37 @@ auto WebServer::HandleOtaRequest(AsyncWebServerRequest* request) -> void {
 
 auto WebServer::HandleOtaUpdate(AsyncWebServerRequest* request, String const& filename, std::size_t index,
                                 std::uint8_t* data, std::size_t len, bool final) -> void {
+  // Every chunk is checked: an upload without a valid session never starts an update and never writes to flash.
+  if (!CheckAuthentication(request)) {
+    if (!index) {
+      logger_.Warn(F("[WebServer] OTA update rejected: no valid session"));
+    }
+    return;
+  }
+
   if (!index) {
-    logger_.Debug(F("[WebServer] OTA update start: %s"), filename);
+    logger_.Debug(F("[WebServer] OTA update start: %s"), filename.c_str());
     if (!Update.begin(UPDATE_SIZE_UNKNOWN)) {
-      Update.printError(Serial);
+      LogOtaUpdateError();
     }
   }
-  if (!Update.hasError()) {
+  if (Update.isRunning() && !Update.hasError()) {
     if (Update.write(data, len) != len) {
-      Update.printError(Serial);
+      LogOtaUpdateError();
     }
   }
-  if (final) {
+  if (final && Update.isRunning()) {
     if (Update.end(true)) {
       logger_.Debug(F("[WebServer] OTA update completed: %u bytes"), index + len);
     } else {
-      Update.printError(Serial);
+      LogOtaUpdateError();
     }
   }
+}
+
+auto WebServer::LogOtaUpdateError() -> void {
+  // Logged instead of printed to Serial: serial logging may be disabled.
+  logger_.Error(F("[WebServer] OTA update error: %s"), Update.errorString());
 }
 
 auto WebServer::HandleConsole(AsyncWebServerRequest* request) -> void {
@@ -561,7 +584,7 @@ auto WebServer::HandleConsole(AsyncWebServerRequest* request) -> void {
       return String{ETH.getHostname()};
     }  // Unknown
     else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var);
+      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
       return String();
     }
   });

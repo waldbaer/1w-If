@@ -100,6 +100,7 @@ class WebServer {
   auto HandleOtaRequest(AsyncWebServerRequest* request) -> void;
   auto HandleOtaUpdate(AsyncWebServerRequest* request, String const& filename, std::size_t index, std::uint8_t* data,
                        std::size_t len, bool final) -> void;
+  auto LogOtaUpdateError() -> void;
 
   auto HandleConsole(AsyncWebServerRequest* request) -> void;
 

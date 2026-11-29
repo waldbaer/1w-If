@@ -7,7 +7,7 @@ class TimeUtil:
     MAX_DELTA_SECONDS_DEFAULT = 30
 
     @staticmethod
-    def assert_timestamp(timestamp: str, max_delta_seconds_to_now = MAX_DELTA_SECONDS_DEFAULT) -> None:
+    def assert_timestamp(timestamp: str, max_delta_seconds_to_now=MAX_DELTA_SECONDS_DEFAULT) -> None:
         try:
             parsed_timestamp = datetime.strptime(timestamp, TimeUtil.TIMESTAMP_FORMAT)
 
