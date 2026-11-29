@@ -36,6 +36,7 @@ fp-info-cache
 # Production output
 jlcpcb/production_files
 jlcpcb/gerber
+jlcpcb/project.db
 
 # 3D-Print
 *.3mf

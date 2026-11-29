@@ -74,7 +74,7 @@
     {
       "label": "1wIf: Build, Flash+FS & Monitor",
       "type": "shell",
-      "command": "./flash.sh && ./flash-fs.sh && /monitor.sh",
+      "command": "./flash.sh && ./flash-fs.sh && ./monitor.sh",
       "options": {
         "cwd": "${workspaceFolder}"
       },

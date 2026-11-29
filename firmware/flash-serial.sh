@@ -1,7 +1,9 @@
 #!/bin/bash
+source "$(dirname "$0")/pio-progress.sh"
+
 echo "---- Flash Firmware (serial) ----"
 
-pio run --target upload -e wt32-eth01_esptool
+pio_run --target upload -e wt32-eth01_esptool
 result=$?
 
 if [ ${result} -eq 0 ]; then

@@ -2,12 +2,14 @@
 #
 # Flash filesystem
 # ----------------------------------------------------------------------------------------------------------------------
+source "$(dirname "$0")/pio-progress.sh"
+
 echo "---- Flash Filesystem (ota) ----"
 
-pio run --target uploadfs
+pio_run --target uploadfs
 result=$?
 
-if [[ ${result} -eq 0 && ${result_fs} -eq 0 ]]; then
+if [ ${result} -eq 0 ]; then
   echo "---- Flash SUCCESS ----"
   exit 0
 else

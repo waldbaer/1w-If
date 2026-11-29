@@ -1,7 +1,9 @@
 #!/bin/bash
+source "$(dirname "$0")/pio-progress.sh"
+
 echo "---- Flash Firmware (ota) ----"
 
-pio run --target upload
+pio_run --target upload
 result=$?
 
 if [ ${result} -eq 0 ]; then
