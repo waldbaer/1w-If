@@ -102,6 +102,9 @@ Response:
   "version": "1.1.0",
   "uptime": "14d 12:07:12.834",
   "board_temp": 43.9,
+  "heap_used": 98304,
+  "heap_total": 335872,
+  "heap_min_free": 224256,
   "ethernet": {
     "ip": "192.168.0.100",
     "mac": "89:30:5A:47:7D:0C",

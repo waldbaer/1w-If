@@ -2,6 +2,7 @@
 
 #include <ArduinoJson.h>
 
+#include <cstdint>
 #include <type_traits>
 
 #include "cmd/ds18b20_command_handler.h"
@@ -142,6 +143,12 @@ auto CommandHandler::ProcessActionSysInfo(Command& cmd) -> void {
   // Board temperature
   float const board_temperature_rounded{roundf(temperatureRead() * 10.0f) / 10.0f};
   response_json[json::kBoardTemp] = board_temperature_rounded;
+
+  // Heap usage [bytes]
+  std::uint32_t const heap_total{ESP.getHeapSize()};
+  response_json[json::kHeapUsed] = heap_total - ESP.getFreeHeap();
+  response_json[json::kHeapTotal] = heap_total;
+  response_json[json::kHeapMinFree] = ESP.getMinFreeHeap();
 
   // Ethernet info
   JsonObject json_eth_info{response_json[json::kEthernetInfo].to<JsonObject>()};

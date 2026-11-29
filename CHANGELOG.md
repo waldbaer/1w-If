@@ -4,10 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Improvements
-* OTA: the device announces its OTA service under its configured hostname.
+### Features
+* Add date/time to dashboard system info.
+* Add RAM statistics to dashboard system info and the `SysInfo` response.
 
-### Fixes
+### Fixes / Improvements
+* OTA: the device announces its OTA service under its configured hostname.
 * Web interface: security fixes.
 * Logging: output fixes.
 

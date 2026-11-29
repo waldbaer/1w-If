@@ -274,6 +274,24 @@ auto WebServer::HandleDashboard(AsyncWebServerRequest* request) -> void {
       sprintf(formatted_board_temperate, "%.1f °C", board_temperature);
 
       return String{formatted_board_temperate};
+    } else if (var == "DATE_TIME") {
+      time::FormattedTimeString formatted_time{};
+      time::TimeUtil::Format(time::TimeUtil::Now(), formatted_time);
+      return String{formatted_time};
+    } else if (var == "RAM_USAGE") {
+      std::uint32_t const heap_total{ESP.getHeapSize()};
+      std::uint32_t const heap_used{heap_total - ESP.getFreeHeap()};
+      std::uint32_t const heap_min_free{ESP.getMinFreeHeap()};
+      std::uint32_t const usage_percent{heap_total == 0 ? 0 : (heap_used * 100 + heap_total / 2) / heap_total};
+
+      std::uint8_t constexpr formatted_ram_usage_size{64};  // "327 of 327 KiB (100 %), min. free 327 KiB" = 39
+      char formatted_ram_usage[formatted_ram_usage_size];
+      // The template processor scans returned values for placeholders again: "%%" in the value renders as "%".
+      snprintf(formatted_ram_usage, formatted_ram_usage_size, "%u of %u KiB (%u %%%%), min. free %u KiB",
+               static_cast<unsigned>(heap_used / 1024), static_cast<unsigned>(heap_total / 1024),
+               static_cast<unsigned>(usage_percent), static_cast<unsigned>(heap_min_free / 1024));
+
+      return String{formatted_ram_usage};
     } else {
       logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
       return String{};

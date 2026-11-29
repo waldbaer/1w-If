@@ -76,6 +76,14 @@ def test_mqtt_protocol_sysinfo(mqtt_capture) -> None:
     assert len(response.get(p.ATTRIB_SYSINFO_VERSION)) >= len("1.0.0")
     assert re.compile(r"^(?:(\d+)d )?(\d{2}):(\d{2}):(\d{2})\.(\d{3})$").match(response.get(p.ATTRIB_SYSINFO_UPTIME))
     assert 0.00 <= response.get(p.ATTRIB_SYSINFO_BOARD_TEMP) <= 80.0
+
+    heap_used = response.get(p.ATTRIB_SYSINFO_HEAP_USED)
+    heap_total = response.get(p.ATTRIB_SYSINFO_HEAP_TOTAL)
+    heap_min_free = response.get(p.ATTRIB_SYSINFO_HEAP_MIN_FREE)
+    assert all(isinstance(value, int) for value in (heap_used, heap_total, heap_min_free))
+    assert 0 < heap_used <= heap_total
+    # The minimum is taken over time, so it cannot be above the current free heap.
+    assert 0 < heap_min_free <= heap_total - heap_used
     TimeUtil.assert_timestamp(response.get(p.ATTRIB_TIME))
 
     eth_info = response.get(p.ATTRIB_SYSINFO_ETHERNET)
