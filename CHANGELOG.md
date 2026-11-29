@@ -11,6 +11,13 @@ All notable changes to this project will be documented in this file.
 * Web interface: security fixes.
 * Logging: output fixes.
 
+### Dependencies
+* Replace the ESP8266 library ESPAsyncTCP with AsyncTCP for the ESP32
+* Bump platform espressif32 from 6.12.0 to 7.0.1
+* Bump ArduinoJson from 7.4.2 to 7.4.3
+* Bump ESPAsyncWebServer from 3.10.1 to 3.11.1
+* Bump AsyncTCP from 3.4.10 to 3.6.1
+
 
 ## [1.1.0] - 2026-03-15
 
