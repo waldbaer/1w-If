@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace i2c {
@@ -55,7 +55,7 @@ auto Ds2484Device::Read8(std::uint8_t& value) -> bool {
   }
 
   if (!result) {
-    logger_.Error(F("[DS2484] Failed to read a byte"));
+    logger_.Error("[DS2484] Failed to read a byte");
   }
 
   return result;
@@ -92,11 +92,11 @@ auto Ds2484Device::Write64(std::uint64_t value) -> bool {
 auto Ds2484Device::ResetOneWire() -> bool {
   std::uint8_t reset_ow_cmd{ToUnderlying(Command::OneWireReset)};
   if (write(&reset_ow_cmd, 1) != i2c::ERROR_OK) {
-    logger_.Error(F("[DS2484] Failed to write OneWireReset command"));
+    logger_.Error("[DS2484] Failed to write OneWireReset command");
     return false;
   }
   if (!WaitForCompletion()) {
-    logger_.Error(F("[DS2484] ResetOneWire: can't complete"));
+    logger_.Error("[DS2484] ResetOneWire: can't complete");
     return false;
   }
   return true;
@@ -105,7 +105,7 @@ auto Ds2484Device::ResetOneWire() -> bool {
 auto Ds2484Device::OneWireTriple(bool* branch, bool* id_bit, bool* cmp_id_bit) -> bool {
   std::uint8_t status;
   if (!ReadStatus(&status)) {
-    logger_.Error(F("[DS2484] OneWireTriple: read status error"));
+    logger_.Error("[DS2484] OneWireTriple: read status error");
     return false;
   }
 
@@ -114,12 +114,12 @@ auto Ds2484Device::OneWireTriple(bool* branch, bool* id_bit, bool* cmp_id_bit) -
       // parameter: DirectionByte: DS2484 generates a write-one time slot if V = 1 and a write-zero time slot if V = 0
       (*branch ? ToUnderlying(DirectionByte::WriteOneTimeSlot) : ToUnderlying(DirectionByte::WriteZeroTimeSlot))};
   if (write(cmd_buffer, 2) != i2c::ERROR_OK) {
-    logger_.Error(F("[DS2484] Failed to write OneWireTriple command"));
+    logger_.Error("[DS2484] Failed to write OneWireTriple command");
     return false;
   }
 
   if (!ReadStatus(&status)) {
-    logger_.Error(F("[DS2484] OneWireTriple: read status error"));
+    logger_.Error("[DS2484] OneWireTriple: read status error");
     return false;
   }
 
@@ -137,11 +137,11 @@ auto Ds2484Device::ResetDevice() -> bool {
 
   std::uint8_t device_reset_cmd{ToUnderlying(Command::DeviceReset)};
   if (write(&device_reset_cmd, 1) != i2c::ERROR_OK) {
-    logger_.Error(F("[DS2484] Failed to write ResetDevice command"));
+    logger_.Error("[DS2484] Failed to write ResetDevice command");
     return false;
   }
   if (!WaitForCompletion()) {
-    logger_.Error(F("[DS2484] ResetDevice: can't complete"));
+    logger_.Error("[DS2484] ResetDevice: can't complete");
     return false;
   }
   std::uint8_t config{static_cast<std::uint8_t>((active_pullup_ ? ToUnderlying(DeviceConfigReg::APU) : 0) |
@@ -154,7 +154,7 @@ auto Ds2484Device::ResetDevice() -> bool {
           // upper nibble (bits 7 to 4) is the one’s complement of the lower nibble (bits 3 to 0).
           (~config << 4))};
   if (write(write_config, 2) != i2c::ERROR_OK) {
-    logger_.Error(F("[DS2484] Failed to write config"));
+    logger_.Error("[DS2484] Failed to write config");
     return false;
   }
 
@@ -162,12 +162,12 @@ auto Ds2484Device::ResetDevice() -> bool {
   // Read it and compare with written config. Attention: When read, the upper nibble is always 0h.
   std::uint8_t response;
   if (read(&response, 1) != i2c::ERROR_OK) {
-    logger_.Error(F("[DS2484] Failed to read config response"));
+    logger_.Error("[DS2484] Failed to read config response");
     return false;
   }
 
   if (response != (write_config[1] & 0x0F)) {
-    logger_.Error(F("[DS2484] Config response does not match expected config"));
+    logger_.Error("[DS2484] Config response does not match expected config");
     return false;
   }
 
@@ -176,7 +176,7 @@ auto Ds2484Device::ResetDevice() -> bool {
   ReadOneWirePortConfig(ow_port_config);
   for (std::uint8_t byte : ow_port_config) {
     if (byte != kDefaultOneWirePortConfigValueCode) {
-      logger_.Error(F("[DS2484] Unexpected 1-wire port configuration register value detected: %X"), byte);
+      logger_.Error("[DS2484] Unexpected 1-wire port configuration register value detected: %X", byte);
     }
   }
 
@@ -206,7 +206,7 @@ auto Ds2484Device::ResetDevice() -> bool {
   result &= ow_port_config[7] == RWPU_;
 
   if (!result) {
-    logger_.Error(F("[DS2484] DeviceConfiguration failed."));
+    logger_.Error("[DS2484] DeviceConfiguration failed.");
   }
 
   return result;
@@ -220,7 +220,7 @@ auto Ds2484Device::WaitForCompletion() -> bool {
 auto Ds2484Device::ReadStatus(std::uint8_t* status) -> bool {
   for (std::uint8_t retry_nr{0}; retry_nr < 10; retry_nr++) {
     if (read(status, 1) != i2c::ERROR_OK) {
-      logger_.Error(F("[DS2484] Unexpected status != OK: %X"), status);
+      logger_.Error("[DS2484] Unexpected status != OK: %X", status);
       return false;
     }
     // Bit0: 1WB: 1-Wire line is busy
@@ -228,7 +228,7 @@ auto Ds2484Device::ReadStatus(std::uint8_t* status) -> bool {
       return true;
     }
   }
-  logger_.Error(F("[DS2484] ReadStatus too many retries"));
+  logger_.Error("[DS2484] ReadStatus too many retries");
   return false;
 }
 
@@ -244,7 +244,7 @@ auto Ds2484Device::ReadOneWirePortConfig(std::uint8_t* port_config_register) -> 
   }
 
   if (!result) {
-    logger_.Error(F("[DS2484] Failed to read PortConfig register"));
+    logger_.Error("[DS2484] Failed to read PortConfig register");
   }
   return result;
 }
@@ -268,7 +268,7 @@ auto Ds2484Device::WriteOneWirePortConfig(ControlByteParamSelection parameter_se
   }
 
   if (!result) {
-    logger_.Error(F("[DS2484] Failed to write 1-wire port config"));
+    logger_.Error("[DS2484] Failed to write 1-wire port config");
   }
 
   return result;

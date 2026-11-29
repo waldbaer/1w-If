@@ -3,6 +3,8 @@
 
 #include <Preferences.h>
 
+#include <cstdint>
+
 namespace owif {
 namespace config {
 

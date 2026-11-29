@@ -21,7 +21,7 @@ Ds2438CommandHandler::Ds2438CommandHandler(CommandHandler* command_handler, one_
 // ---- Public APIs --------------------------------------------------------------------------------------------------
 auto Ds2438CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
   one_wire::OneWireAddress const& device_addr{cmd.param1.param_value.device_id};
-  logger_.Debug(F("[DS2438 CmdHandler] Processing command 'read' [sub_action=%u][device_id=%s]"), cmd.sub_action,
+  logger_.Debug("[DS2438 CmdHandler] Processing command 'read' [sub_action=%u][device_id=%s]", cmd.sub_action,
                 device_addr.Format().c_str());
   std::shared_ptr<one_wire::OneWireDevice> ow_device{one_wire_system_->GetAvailableDevice(device_addr)};
 
@@ -49,7 +49,7 @@ auto Ds2438CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
 
 auto Ds2438CommandHandler::ProcessReadDeviceFamily(Command& cmd) -> void {
   one_wire::OneWireAddress::FamilyCode const& family_code{cmd.param2.param_value.family_code};
-  logger_.Debug(F("[DS2438 CmdHandler] Processing command 'read' [sub_action=%u][family_code=%X]"), cmd.sub_action,
+  logger_.Debug("[DS2438 CmdHandler] Processing command 'read' [sub_action=%u][family_code=%X]", cmd.sub_action,
                 family_code);
   DeviceMap const ow_devices{one_wire_system_->GetAvailableDevices(family_code)};
 
@@ -91,7 +91,7 @@ auto Ds2438CommandHandler::ProcessDeviceTemperature(Command& cmd, one_wire::Ds24
       command_handler_->SendErrorResponse(cmd, "Failed to get DS2438 temperature.");
     }
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state %u"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state %u", cmd.sub_action);
   }
 }
 
@@ -100,7 +100,7 @@ auto Ds2438CommandHandler::ProcessFamilyTemperature(Command& cmd, one_wire::OneW
   if (cmd.sub_action == SubAction::None || cmd.sub_action == SubAction::TriggerSampling) {
     bool sample_result{true};
     for (std::reference_wrapper<one_wire::OneWireBus> ow_bus : one_wire_system_->GetAvailableBuses()) {
-      logger_.Verbose(F("[DS2438 CmdHandler] Trigger temperature sampling on 1-wire bus %u"), ow_bus.get().GetId());
+      logger_.Verbose("[DS2438 CmdHandler] Trigger temperature sampling on 1-wire bus %u", ow_bus.get().GetId());
       one_wire::Ds2438 dummy_ds2438{ow_bus.get(), one_wire::OneWireAddress{0}};
       sample_result &= dummy_ds2438.SampleTemperature(/* skip_rom_select= */ true);
     }
@@ -132,7 +132,7 @@ auto Ds2438CommandHandler::ProcessFamilyTemperature(Command& cmd, one_wire::OneW
     }
     command_handler_->SendCommandResponse(cmd, response_json);
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state", cmd.sub_action);
   }
 }
 
@@ -159,7 +159,7 @@ auto Ds2438CommandHandler::ProcessDeviceVAD(Command& cmd, one_wire::Ds2438& ds24
       command_handler_->SendErrorResponse(cmd, "Failed to get DS2438 VAD.");
     }
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state %u"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state %u", cmd.sub_action);
   }
 }
 
@@ -201,7 +201,7 @@ auto Ds2438CommandHandler::ProcessFamilyVAD(Command& cmd, one_wire::OneWireAddre
     }
     command_handler_->SendCommandResponse(cmd, response_json);
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state", cmd.sub_action);
   }
 }
 
@@ -228,7 +228,7 @@ auto Ds2438CommandHandler::ProcessDeviceVDD(Command& cmd, one_wire::Ds2438& ds24
       command_handler_->SendErrorResponse(cmd, "Failed to get DS2438 VDD.");
     }
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state", cmd.sub_action);
   }
 }
 
@@ -270,7 +270,7 @@ auto Ds2438CommandHandler::ProcessFamilyVDD(Command& cmd, one_wire::OneWireAddre
     }
     command_handler_->SendCommandResponse(cmd, response_json);
   } else {
-    logger_.Error(F("[DS2438 CmdHandler] Unknown sub-action state"), cmd.sub_action);
+    logger_.Error("[DS2438 CmdHandler] Unknown sub-action state", cmd.sub_action);
   }
 }
 

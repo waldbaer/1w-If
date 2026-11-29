@@ -12,7 +12,6 @@
 #include "logging/logutil.h"
 #include "util/bit_operations.h"
 #include "util/crc.h"
-#include "util/language.h"
 
 namespace owif {
 namespace one_wire {
@@ -40,7 +39,7 @@ auto OneWireAddress::FromOwfsFormat(String const& address) -> std::unique_ptr<On
 
     return std::make_unique<OneWireAddress>(parsed_address);
   } else {
-    logging::logger_g.Error(F("[OneWireAddress] Failed to parse 1-Wire address '%s'"), address.c_str());
+    logging::logger_g.Error("[OneWireAddress] Failed to parse 1-Wire address '%s'", address.c_str());
     return std::unique_ptr<OneWireAddress>{nullptr};
   }
 }

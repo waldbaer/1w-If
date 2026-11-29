@@ -4,7 +4,7 @@
 
 #include "one_wire/one_wire_address.h"
 #include "util/crc.h"
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace one_wire {
@@ -32,15 +32,15 @@ auto OneWireBus::Search() -> bool {
         }
         std::uint8_t* address8{reinterpret_cast<std::uint8_t*>(&address)};
         if (util::crc8(address8, 7) != address8[7]) {
-          logger_.Warn(F("[OneWireBus] Bus device has invalid CRC"));
+          logger_.Warn("[OneWireBus] Bus device has invalid CRC");
         } else {
           devices_.emplace_back(address);
         }
       } else {
-        logger_.Error(F("[OneWireBus] Search: Write8 failed"));
+        logger_.Error("[OneWireBus] Search: Write8 failed");
       }
     } else {
-      logger_.Error(F("[OneWireBus] Search: Bus reset failed"));
+      logger_.Error("[OneWireBus] Search: Bus reset failed");
     }
   }
 
@@ -72,7 +72,7 @@ auto OneWireBus::Search(OneWireAddress::FamilyCode family_code) -> bool {
         // Check CRC
         std::uint8_t* address8{reinterpret_cast<std::uint8_t*>(&address)};
         if (util::crc8(address8, 7) != address8[7]) {
-          logger_.Warn(F("[OneWireBus] Bus device has invalid CRC"));
+          logger_.Warn("[OneWireBus] Bus device has invalid CRC");
         } else {
           devices_.emplace_back(address);
         }
@@ -96,12 +96,12 @@ auto OneWireBus::Search(OneWireAddress const address, bool& is_present) -> bool 
       std::uint64_t const found_address{SearchNextDevice()};
       is_present = (address == found_address);
     } else {
-      logger_.Error(F("[OneWireBus] Failed to write8 in Search(addr) addr: %s"), address.Format().c_str());
+      logger_.Error("[OneWireBus] Failed to write8 in Search(addr) addr: %s", address.Format().c_str());
     }
   }
 
   if (!result) {
-    logger_.Warn(F("[OneWireBus] Single address search failed for address '%s'"), address.Format().c_str());
+    logger_.Warn("[OneWireBus] Single address search failed for address '%s'", address.Format().c_str());
   }
 
   return result;

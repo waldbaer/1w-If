@@ -7,7 +7,7 @@ namespace owif {
 namespace time {
 
 auto NtpClient::Begin(config::NtpConfig const& ntp_config) -> bool {
-  logger_.Debug(F("[Ntp] Setup..."));
+  logger_.Debug("[Ntp] Setup...");
 
   // NTP ServerAddress string must be valid after call to configTzTime. Therefore create a copy of the reference.
   config_ = ntp_config;

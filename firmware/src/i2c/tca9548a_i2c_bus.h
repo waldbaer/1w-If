@@ -19,18 +19,18 @@ class Tca9548aI2CBus : public I2CBus {
  public:
   using Id = Tca9548aDevice::ChannelId;
 
-  Tca9548aI2CBus(Tca9548aDevice &parent, Tca9548aDevice::ChannelId multiplex_channel_id);
+  Tca9548aI2CBus(Tca9548aDevice& parent, Tca9548aDevice::ChannelId multiplex_channel_id);
 
-  i2c::ErrorCode readv(uint8_t address, i2c::ReadBuffer *buffers, size_t cnt) override;
-  i2c::ErrorCode writev(uint8_t address, i2c::WriteBuffer *buffers, size_t cnt, bool stop) override;
+  i2c::ErrorCode readv(uint8_t address, i2c::ReadBuffer* buffers, size_t cnt) override;
+  i2c::ErrorCode writev(uint8_t address, i2c::WriteBuffer* buffers, size_t cnt, bool stop) override;
 
   auto Scan() -> std::vector<std::pair<uint8_t, bool>>;
 
  private:
-  logging::Logger &logger_{logging::logger_g};
+  logging::Logger& logger_{logging::logger_g};
 
   Tca9548aDevice::ChannelId channel_;
-  Tca9548aDevice &parent_;
+  Tca9548aDevice& parent_;
 };
 
 }  // namespace i2c

@@ -45,7 +45,7 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
     // ---- Subscribe to a specific device ----
     one_wire::OneWireAddress const& device_addr{cmd.param1.param_value.device_id};
 
-    logger_.Debug(F("[SubscriptionsManager] Subscribing to device: %s, attribute: %u, interval: %u ms"),
+    logger_.Debug("[SubscriptionsManager] Subscribing to device: %s, attribute: %u, interval: %u ms",
                   device_addr.Format().c_str(), device_attribute, subscription_interval.value);
 
     ConvertSubscribeToReadCommand(cmd);
@@ -68,7 +68,7 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
       emplace_result.first->second.timer = Timer{subscription_interval.value};
       emplace_result.first->second.command = cmd;
 
-      logger_.Warn(F("[SubscriptionsManager] Already subscribed to device: %s, attribute: %u. Updating subscription."),
+      logger_.Warn("[SubscriptionsManager] Already subscribed to device: %s, attribute: %u. Updating subscription.",
                    device_addr.Format().c_str(), device_attribute);
       command_handler_->SendErrorResponse(cmd,
                                           "WARN: Already subscribed to device / attribute. Updating subscription.");
@@ -78,7 +78,7 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
     // ---- Subscribe to a specific device family ----
     one_wire::OneWireAddress::FamilyCode const& family_code{cmd.param2.param_value.family_code};
 
-    logger_.Debug(F("[SubscriptionsManager] Subscribing to device family: 0x%X, attribute: %u, interval: %u ms"),
+    logger_.Debug("[SubscriptionsManager] Subscribing to device family: 0x%X, attribute: %u, interval: %u ms",
                   family_code, device_attribute, subscription_interval.value);
 
     ConvertSubscribeToReadCommand(cmd);
@@ -100,9 +100,10 @@ auto SubscriptionsManager::ProcessActionSubscribe(Command& cmd) -> void {
       emplace_result.first->second.timer = Timer{subscription_interval.value};
       emplace_result.first->second.command = cmd;
 
-      logger_.Warn(F("[SubscriptionsManager] Already subscribed to device family: 0x%X, attribute: %u. Updating "
-                     "subscription."),
-                   family_code, device_attribute);
+      logger_.Warn(
+          "[SubscriptionsManager] Already subscribed to device family: 0x%X, attribute: %u. Updating "
+          "subscription.",
+          family_code, device_attribute);
       command_handler_->SendErrorResponse(
           cmd, "WARN: Already subscribed to device family / attribute. Updating subscription.");
     }
@@ -118,8 +119,8 @@ auto SubscriptionsManager::ProcessActionUnsubscribe(Command& cmd) -> void {
     // ---- Unsubscribe a specific device ----
     one_wire::OneWireAddress const& device_addr{cmd.param1.param_value.device_id};
 
-    logger_.Debug(F("[SubscriptionsManager] Unsubscribing from device: %s, attribute: %u"),
-                  device_addr.Format().c_str(), device_attribute);
+    logger_.Debug("[SubscriptionsManager] Unsubscribing from device: %s, attribute: %u", device_addr.Format().c_str(),
+                  device_attribute);
 
     SubscriptionsMapDevice::iterator found_subscription(
         subscriptions_device_.find(SubscriptionKeyDevice{device_addr, device_attribute}));
@@ -134,7 +135,7 @@ auto SubscriptionsManager::ProcessActionUnsubscribe(Command& cmd) -> void {
       json_device[json::kDeviceId] = device_addr.Format().c_str();
       command_handler_->SendCommandResponse(cmd, json);
     } else {
-      logger_.Error(F("[SubscriptionsManager] No subscription found for device: %s, attribute: %u"),
+      logger_.Error("[SubscriptionsManager] No subscription found for device: %s, attribute: %u",
                     device_addr.Format().c_str(), device_attribute);
       command_handler_->SendErrorResponse(cmd, "WARN: No subscription for requested device / attribute found.");
     }
@@ -143,7 +144,7 @@ auto SubscriptionsManager::ProcessActionUnsubscribe(Command& cmd) -> void {
     // ---- Unsubscribe a specific device family ----
     one_wire::OneWireAddress::FamilyCode const& family_code{cmd.param2.param_value.family_code};
 
-    logger_.Debug(F("[SubscriptionsManager] Unsubscribing from device family: 0x%X, attribute: %u"), family_code,
+    logger_.Debug("[SubscriptionsManager] Unsubscribing from device family: 0x%X, attribute: %u", family_code,
                   device_attribute);
 
     SubscriptionsMapFamily::iterator found_subscription(
@@ -158,8 +159,8 @@ auto SubscriptionsManager::ProcessActionUnsubscribe(Command& cmd) -> void {
       json[json::kActionSubscribeAcknowledge] = true;
       command_handler_->SendCommandResponse(cmd, json);
     } else {
-      logger_.Error(F("[SubscriptionsManager] No subscription found for device family: 0x%X, attribute: %u"),
-                    family_code, device_attribute);
+      logger_.Error("[SubscriptionsManager] No subscription found for device family: 0x%X, attribute: %u", family_code,
+                    device_attribute);
       command_handler_->SendErrorResponse(cmd, "WARN: No subscription for requested device family found.");
     }
   }

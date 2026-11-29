@@ -2,6 +2,6 @@
 
 namespace owif {
 
-static char const kOwIfVersion[] PROGMEM = GIT_VERSION_INFO;
+static char const kOwIfVersion[] = GIT_VERSION_INFO;
 
 }

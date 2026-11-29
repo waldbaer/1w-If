@@ -2,6 +2,7 @@
 #define OWIF_CONFIG_ONEWIRE_CONFIG_H
 
 #include <array>
+#include <cstdint>
 
 #include "config/onewire_channel_config.h"
 

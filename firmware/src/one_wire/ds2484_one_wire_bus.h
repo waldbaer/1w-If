@@ -7,7 +7,6 @@
 #include "logging/logger.h"
 #include "one_wire/one_wire_address.h"
 #include "one_wire/one_wire_bus.h"
-#include "util/language.h"
 
 namespace owif {
 namespace one_wire {

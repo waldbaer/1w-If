@@ -31,7 +31,7 @@ class FixedString {
   FixedString(char const* value) {
     std::size_t const intput_string_length{strlen(value)};
     if (intput_string_length > kStorageSize) {
-      logging::logger_g.Abort(F("FixedString length '%d' exceeds max. limit of %d characters"), length_, kStorageSize);
+      logging::logger_g.Abort("FixedString length '%d' exceeds max. limit of %d characters", length_, kStorageSize);
     }
     length_ = static_cast<LengthType>(intput_string_length);
     strcpy(buffer_, value);
@@ -40,7 +40,7 @@ class FixedString {
   FixedString(String const& value) {
     std::size_t const intput_string_length{value.length()};
     if (length_ > kStorageSize) {
-      logging::logger_g.Abort(F("FixedString length '%d' exceeds max. limit of %d characters"), length_, kStorageSize);
+      logging::logger_g.Abort("FixedString length '%d' exceeds max. limit of %d characters", length_, kStorageSize);
     }
     length_ = static_cast<LengthType>(intput_string_length);
     strcpy(buffer_, value.c_str());

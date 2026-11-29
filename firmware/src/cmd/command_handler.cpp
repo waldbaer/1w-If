@@ -22,7 +22,7 @@ namespace cmd {
 auto CommandHandler::Begin(one_wire::OneWireSystem* one_wire_system, std::uint32_t command_queue_size) -> bool {
   bool result{true};
 
-  logger_.Debug(F("[CmdHandler] Setup..."));
+  logger_.Debug("[CmdHandler] Setup...");
   one_wire_system_ = one_wire_system;
   command_queue_ = xQueueCreate(command_queue_size, sizeof(cmd::Command));
 
@@ -46,7 +46,7 @@ auto CommandHandler::EnqueueCommand(Command const& cmd) -> bool {
   if (queue_send_result == pdPASS) {
     result = true;
   } else {
-    logger_.Error(F("[CmdHandler] Write to command queue failed!"));
+    logger_.Error("[CmdHandler] Write to command queue failed!");
   }
 
   return result;
@@ -81,7 +81,7 @@ auto CommandHandler::ProcessCommandQueue() -> void {
           ProcessActionUnsubscribe(cmd);
           break;
         default:
-          logger_.Error(F("[CmdHandler] Unknown/Unsupport command action type: %u"), cmd.action);
+          logger_.Error("[CmdHandler] Unknown/Unsupport command action type: %u", cmd.action);
           SendErrorResponse(cmd, "Unknown/Unsupport command action type");
       }
 
@@ -97,7 +97,7 @@ auto CommandHandler::SendCommandResponse(Command const& cmd, JsonDocument& json)
   if (cmd.result_callback.func != nullptr && cmd.result_callback.ctx != nullptr) {
     cmd.result_callback.func(cmd.result_callback.ctx, json);
   } else {
-    logger_.Error(F("[CmdHandler] Invalid command result callback / ctx provided"));
+    logger_.Error("[CmdHandler] Invalid command result callback / ctx provided");
   }
 }
 
@@ -106,7 +106,7 @@ auto CommandHandler::SendErrorResponse(Command const& cmd, char const* error_mes
   if (cmd.error_result_callback.func != nullptr && cmd.error_result_callback.ctx != nullptr) {
     cmd.error_result_callback.func(cmd.error_result_callback.ctx, error_message, request_json);
   } else {
-    logger_.Error(F("[CmdHandler] Invalid command result callback / ctx provided"));
+    logger_.Error("[CmdHandler] Invalid command result callback / ctx provided");
   }
 }
 
@@ -122,7 +122,7 @@ auto CommandHandler::ProcessActionRestart(Command& cmd) -> void {
 
   SendCommandResponse(cmd, response_json);
 
-  logger_.Info(F("[CmdHandler] >> RESTART Hardware << (requested via remote command)"));
+  logger_.Info("[CmdHandler] >> RESTART Hardware << (requested via remote command)");
   ESP.restart();
 }
 
@@ -155,7 +155,7 @@ auto CommandHandler::ProcessActionSysInfo(Command& cmd) -> void {
   json_eth_info[json::kEthernetIpAddress] = ETH.localIP().toString();
   json_eth_info[json::kEthernetMacAddress] = ETH.macAddress().c_str();
   json_eth_info[json::kEthernetLinkSpeed] = ETH.linkSpeed();
-  json_eth_info[json::kEthernetLinkMode] = ETH.fullDuplex() ? F("FULL_DUPLEX") : F("HALF_DUPLEX");
+  json_eth_info[json::kEthernetLinkMode] = ETH.fullDuplex() ? "FULL_DUPLEX" : "HALF_DUPLEX";
 
   SendCommandResponse(cmd, response_json);
 }
@@ -180,7 +180,7 @@ auto CommandHandler::ProcessActionScan(Command& cmd) -> void {
  * param3: device_attribute
  */
 auto CommandHandler::ProcessActionRead(Command& cmd) -> void {
-  logger_.Debug(F("[CmdHandler] Processing command 'read'"));
+  logger_.Debug("[CmdHandler] Processing command 'read'");
   if (cmd.param3.param_available) {
     if (cmd.param1.param_available) {
       // ---- Read a specific device ----
@@ -234,7 +234,7 @@ auto CommandHandler::ProcessActionRead(Command& cmd) -> void {
  * param4: interval
  */
 auto CommandHandler::ProcessActionSubscribe(Command& cmd) -> void {
-  logger_.Debug(F("[CmdHandler] Processing command 'subscribe'"));
+  logger_.Debug("[CmdHandler] Processing command 'subscribe'");
   if (cmd.param3.param_available && cmd.param4.param_available) {
     subscriptions_manager_.ProcessActionSubscribe(cmd);
   } else {
@@ -248,7 +248,7 @@ auto CommandHandler::ProcessActionSubscribe(Command& cmd) -> void {
  * param3: device_attribute
  */
 auto CommandHandler::ProcessActionUnsubscribe(Command& cmd) -> void {
-  logger_.Debug(F("[CmdHandler] Processing command 'unsubscribe'"));
+  logger_.Debug("[CmdHandler] Processing command 'unsubscribe'");
   if (cmd.param3.param_available) {
     subscriptions_manager_.ProcessActionUnsubscribe(cmd);
   } else {

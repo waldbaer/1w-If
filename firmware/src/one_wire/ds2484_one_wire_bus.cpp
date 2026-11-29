@@ -56,12 +56,12 @@ auto Ds2484OneWireBus::SearchNextDevice() -> std::uint64_t {
     bool cmp_id_bit;
     bool branch_before{branch};
     if (!bus_master_.OneWireTriple(&branch, &id_bit, &cmp_id_bit)) {
-      logger_.Warn(F("[DS484] OneWireTriple error. Quitting. bit_number:%d"), bit_number);
+      logger_.Warn("[DS484] OneWireTriple error. Quitting. bit_number:%d", bit_number);
       return 0;
     }
 
     if (id_bit && cmp_id_bit) {
-      logger_.Warn(F("[DS2484] no devices on the bus. Quitting. bit_number=%d"), bit_number);
+      logger_.Warn("[DS2484] no devices on the bus. Quitting. bit_number=%d", bit_number);
       // No devices participating in search
       return 0;
     }

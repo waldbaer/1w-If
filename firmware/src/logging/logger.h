@@ -37,11 +37,11 @@ class Logger {
     std::uint32_t const total_flash_duration{led_flash_iterations * (led_flash_on_duration + led_flash_off_duration) /
                                              1000};
 
-    Fatal("%s", F("----------------------------------------------------------------------"));
-    Fatal(F("Aborting further execution. Restarting in %usec..."), total_flash_duration);
-    Fatal(F("Reason:"));
+    Fatal("%s", "----------------------------------------------------------------------");
+    Fatal("Aborting further execution. Restarting in %usec...", total_flash_duration);
+    Fatal("Reason:");
     Fatal(std::forward<T>(msg), std::forward<Args>(args)...);
-    Fatal("%s", F("----------------------------------------------------------------------"));
+    Fatal("%s", "----------------------------------------------------------------------");
 
     status_led_g.Flash(led_flash_iterations, led_flash_on_duration, led_flash_off_duration);
     status_led_g.Off();

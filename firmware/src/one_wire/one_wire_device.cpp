@@ -5,7 +5,6 @@
 #include <algorithm>
 
 #include "util/crc.h"
-#include "util/language.h"
 
 namespace owif {
 namespace one_wire {
@@ -30,7 +29,7 @@ auto OneWireDevice::CheckAddress() -> bool {
   std::vector<OneWireAddress> const& devices{bus_.GetDevices()};
   std::vector<OneWireAddress>::const_iterator found_in_devices{std::find(devices.cbegin(), devices.cend(), address_)};
   if (found_in_devices == devices.end()) {
-    logger_.Error(F("[OneWireDevice] 1-Wire device with address '%s' not found on bus"), address_.Format().c_str());
+    logger_.Error("[OneWireDevice] 1-Wire device with address '%s' not found on bus", address_.Format().c_str());
     return false;
   }
 
@@ -48,7 +47,7 @@ auto OneWireDevice::SendCommand(std::uint8_t cmd, bool skip_rom_select) -> bool 
   if (result) {
     result &= bus_.Write8(cmd);
   } else {
-    logger_.Error(F("[OneWireDevice] SendCommand error"));
+    logger_.Error("[OneWireDevice] SendCommand error");
   }
   return result;
 }

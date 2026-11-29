@@ -6,7 +6,6 @@
 #include "i2c/i2c_bus.h"
 #include "i2c/i2c_device.h"
 #include "logging/logger.h"
-#include "util/language.h"
 
 namespace owif {
 namespace i2c {

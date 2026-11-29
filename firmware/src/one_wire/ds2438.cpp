@@ -4,7 +4,7 @@
 
 #include "one_wire/one_wire_address.h"
 #include "util/crc.h"
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace one_wire {
@@ -35,7 +35,7 @@ auto Ds2438::Begin() -> bool {
 auto Ds2438::SampleTemperature(bool skip_rom_select) -> bool {
   bool const result{SendCommand(ToUnderlying(Command::ConvertTemperature), skip_rom_select)};
   if (!result) {
-    logger_.Error(F("[DS2438] Start temperature conversion failed"));
+    logger_.Error("[DS2438] Start temperature conversion failed");
   }
   return result;
 }
@@ -57,7 +57,7 @@ auto Ds2438::SampleVAD() -> bool {
 
   result &= SendCommand(ToUnderlying(Command::ConvertVoltage));
   if (!result) {
-    logger_.Error(F("[DS2438] Start VAD conversion failed"));
+    logger_.Error("[DS2438] Start VAD conversion failed");
   }
   return result;
 }
@@ -78,7 +78,7 @@ auto Ds2438::SampleVDD() -> bool {
 
   result &= SendCommand(ToUnderlying(Command::ConvertVoltage));
   if (!result) {
-    logger_.Error(F("[DS2438] Start VDD conversion failed"));
+    logger_.Error("[DS2438] Start VDD conversion failed");
   }
   return result;
 }
@@ -100,7 +100,7 @@ auto Ds2438::ReadScratchpad(Page page) -> bool {
   }
 
   if (!result) {
-    logger_.Warn(F("[DS2438] Read scratchpad failed"));
+    logger_.Warn("[DS2438] Read scratchpad failed");
   }
   return result;
 }
@@ -117,7 +117,7 @@ auto Ds2438::WriteScratchpad(Page page) -> bool {
   result &= bus_.Write8(ToUnderlying(page));
 
   if (!result) {
-    logger_.Warn(F("[DS2438] Write scratchpad failed"));
+    logger_.Warn("[DS2438] Write scratchpad failed");
   }
   return result;
 }
@@ -126,7 +126,7 @@ auto Ds2438::CheckScratchpad() -> bool {
   bool const result{util::crc8(scratch_pad_, 8) == scratch_pad_[8]};
 
   if (!result) {
-    logger_.Error(F("[DS2438] scratchpad CRC error detected"));
+    logger_.Error("[DS2438] scratchpad CRC error detected");
   }
   return result;
 }

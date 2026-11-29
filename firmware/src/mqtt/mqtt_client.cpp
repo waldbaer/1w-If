@@ -9,13 +9,13 @@
 #include "cmd/json_constants.h"
 #include "config/persistency.h"
 #include "ethernet/ethernet.h"
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace mqtt {
 
 auto MqttClient::Begin() -> bool {
-  logger_.Debug(F("[MQTTClient] Setup..."));
+  logger_.Debug("[MQTTClient] Setup...");
 
   config_ = config::persistency_g.LoadMqttConfig();
 
@@ -60,7 +60,7 @@ auto MqttClient::OnConnectionStateChange(ConnectionStateChangeHandler handler) -
   if (handler) {
     connection_state_change_handlers_.push_back(handler);
   } else {
-    logger_.Error(F("[MQTTClient] Invalid MQTT connection state change handler"));
+    logger_.Error("[MQTTClient] Invalid MQTT connection state change handler");
   }
 }
 
@@ -68,8 +68,7 @@ auto MqttClient::Publish(char const* topic, char const* payload, MqttQoS qos, Mq
   logger_.Verbose("[MQTTClient] Publishing to MQTT (topic: %s qos: %u retain: %u) payload: %s", topic, qos, retain,
                   payload);
 
-  return MqttMsgId{mqtt_client_.publish(topic, static_cast<std::underlying_type_t<MqttQoS>>(qos),
-                                        retain == MqttRetain::kRetain, payload)};
+  return MqttMsgId{mqtt_client_.publish(topic, ToUnderlying(qos), retain == MqttRetain::kRetain, payload)};
 }
 
 auto MqttClient::Subscribe(String topic, MessageHandler handler, MqttQoS qos) -> MqttMsgId {
@@ -78,11 +77,11 @@ auto MqttClient::Subscribe(String topic, MessageHandler handler, MqttQoS qos) ->
     if (handler) {
       topic_handlers_[topic] = std::move(handler);
     } else {
-      logger_.Warn(F("[MQTTClient] Skip registration of invalid message handler for MQTT topic '%s'"), topic.c_str());
+      logger_.Warn("[MQTTClient] Skip registration of invalid message handler for MQTT topic '%s'", topic.c_str());
     }
   }
 
-  return MqttMsgId{mqtt_client_.subscribe(topic.c_str(), static_cast<std::underlying_type_t<MqttQoS>>(qos))};
+  return MqttMsgId{mqtt_client_.subscribe(topic.c_str(), ToUnderlying(qos))};
 }
 
 auto MqttClient::GetTopicCmd() -> char const* {
@@ -102,12 +101,12 @@ auto MqttClient::GetTopicStatus() -> char const* {
 // ---- Private APIs ---------------------------------------------------------------------------------------------------
 
 auto MqttClient::Connect() -> void {
-  logger_.Debug(F("[MQTTClient] connecting..."));
+  logger_.Debug("[MQTTClient] connecting...");
   mqtt_client_.connect();
 }
 
 auto MqttClient::Disconnect() -> void {
-  logger_.Debug(F("[MQTTClient] disconnecting..."));
+  logger_.Debug("[MQTTClient] disconnecting...");
   mqtt_client_.disconnect();
 }
 
@@ -120,7 +119,7 @@ auto MqttClient::OnConnectionStateChange(ethernet::ConnectionState connection_st
 }
 
 auto MqttClient::OnConnected(bool session_present) -> void {
-  logger_.Debug(F("[MQTTClient] connected. | session present: %T"), session_present);
+  logger_.Debug("[MQTTClient] connected. | session present: %T", session_present);
 
   connection_state_ = ConnectionState::kConnected;
   NotifyConnectionStateChangeHandlers();
@@ -129,15 +128,15 @@ auto MqttClient::OnConnected(bool session_present) -> void {
 }
 
 auto MqttClient::OnDisconnect(AsyncMqttClientDisconnectReason reason) -> void {
-  logger_.Debug(F("[MQTTClient] disconnected. | reason: %u"), reason);
+  logger_.Debug("[MQTTClient] disconnected. | reason: %u", reason);
 
   connection_state_ = ConnectionState::kDisconnected;
 
   if (ethernet::ethernet_g.IsConnected()) {
-    logger_.Debug(F("[MQTTClient] Try to reconnect in %u ms"), config_.GetReconnectTimeout());
+    logger_.Debug("[MQTTClient] Try to reconnect in %u ms", config_.GetReconnectTimeout());
     reconnect_time_ = millis() + config_.GetReconnectTimeout();
   } else {
-    logger_.Debug(F("No auto-reconnect as ethernet is disconnected."));
+    logger_.Debug("No auto-reconnect as ethernet is disconnected.");
   }
 
   NotifyConnectionStateChangeHandlers();
@@ -159,7 +158,7 @@ auto MqttClient::OnMqttMessage(char const* topic, char const* payload, AsyncMqtt
     message_handler(String{topic}, String{payload, len},
                     MqttMsgProps{static_cast<MqttQoS>(properties.qos), properties.dup, properties.retain});
   } else {
-    logger_.Warn(F("[MQTTClient] No message handler for MQTT topic '%s' found"), topic);
+    logger_.Warn("[MQTTClient] No message handler for MQTT topic '%s' found", topic);
   }
 }
 
@@ -178,7 +177,7 @@ auto MqttClient::SetLwtOffline() -> void {
   serializeJson(lwt_json, lwt_offline_);
 
   mqtt_client_.setWill(/*topic=*/GetTopicStatus(),
-                       /*qos=*/static_cast<std::underlying_type_t<MqttQoS>>(MqttQoS::kQoS1),
+                       /*qos=*/ToUnderlying(MqttQoS::kQoS1),
                        /*retain=*/true,
                        /*payload=*/lwt_offline_.c_str());
 }
