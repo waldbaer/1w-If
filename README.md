@@ -355,6 +355,9 @@ cd firmware
 
 # Optional: Monitor via websocket
 ./monitor.sh
+
+# Format sources with clang-format (checked by the CI: ./format.sh --check)
+./format.sh
 ```
 
 Run tests

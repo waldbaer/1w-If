@@ -10,6 +10,21 @@ env:
   TZ: Europe/Berlin
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install clang-format
+        # Same version as used for development: formatting differs between clang-format versions
+        run: pip install clang-format==23.1.5
+      - name: Check formatting of firmware sources
+        working-directory: ./firmware
+        run: ./format.sh --check
+
   build:
     runs-on: ubuntu-latest
 

@@ -2,6 +2,16 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "1wIf: Format",
+      "type": "shell",
+      "command": "./format.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "args": [],
+      "problemMatcher": [],
+    },
+    {
       "label": "1wIf: Build",
       "type": "shell",
       "command": "./build.sh",
