@@ -1,0 +1,20 @@
+# JLCPCB placement corrections for the kicad-jlcpcb-tools plugin, used by export-production.sh
+# (written into the plugin's board-local correction table; the plugin's global corrections.db
+# is then ignored for this board).
+#
+# regex: matched against reference, then value, then footprint name (first match wins;
+#        an exact match of the whole string is tried before a partial match)
+# rotation: degrees added to the KiCad rotation (counter-clockwise, top view)
+# offset_x/offset_y: mm, in footprint coordinates
+#
+# Each entry was checked in the JLCPCB assembly preview (2026-11-29):
+#   TSSOP-       U2 TCA9548APWR: 270 (plugin default), pin 1 on pad 1
+#   SOT-23-6     U3-U6 DS2484R: 270 (180 as for SOT-23 on Serial-If and the plugin default
+#                showed them turned 90°)
+#   CP_EIA ...   C1-C4 tantalum C7171: 0, overrides the generic ^CP_EIA- +180 that reversed them
+#                (as on Serial-If, same part and footprint); + on pad 1
+#   LED_0805     D1/D2: no correction needed, cathode on pad 1
+regex,rotation,offset_x,offset_y
+^TSSOP-,270,0,0
+^SOT-23-6$,270,0,0
+^CP_EIA-3216-18_Kemet-A_HandSolder$,0,0,0

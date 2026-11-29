@@ -9,16 +9,16 @@ An ESP32-based 1-Wire interface supporting access with physical ethernet and MQT
 
 **Hardware**
 
-[![PCB Rendering](doc/hardware/1w-If_rendering_lowres.png)](doc/hardware/1w-If_rendering.png)
+[![PCB Rendering](hardware/doc/1w-If_rendering_lowres.png)](hardware/doc/1w-If_rendering.png)
 
-[![PCB Real](doc/hardware/1w-If_real_lowres.jpg)](doc/hardware/1w-If_real.jpg)
+[![PCB Real](hardware/doc/1w-If_real_lowres.jpg)](hardware/doc/1w-If_real.jpg)
 
-[![Housing1](doc/hardware/1w-If_housing1_lowres.jpg)](doc/hardware/1w-If_housing1.jpg)
+[![Housing1](hardware/doc/1w-If_housing1_lowres.jpg)](hardware/doc/1w-If_housing1.jpg)
 
-[![Housing2](doc/hardware/1w-If_housing2_lowres.jpg)](doc/hardware/1w-If_housing2.jpg)
+[![Housing2](hardware/doc/1w-If_housing2_lowres.jpg)](hardware/doc/1w-If_housing2.jpg)
 
 
-[Schematic](doc/hardware/1w-If_schematic.pdf)
+[Schematic](hardware/doc/1w-If_schematic.pdf) · [Bill of Materials](hardware/doc/1w-If_bom.csv) · [Layers](hardware/doc/1w-If_layers.png)
 
 ## Key Features
 
@@ -27,7 +27,7 @@ An ESP32-based 1-Wire interface supporting access with physical ethernet and MQT
 * Over-the-air (OTA) updates (web interface and espota protocol)
 * Responsive web interface for configuration
   <br/>
-  ![Screenshot Dashboard / Console](doc/screenshots/web-dashboard-console.png)
+  ![Screenshot Dashboard / Console](firmware/doc/screenshots/web-dashboard-console.png)
 * NTP for clock synchronization
 * 3D printed housing
 

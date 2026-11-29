@@ -12,6 +12,7 @@ gerber/*
 *.kicad_pcb-bak
 *.kicad_sch-bak
 *-backups
+snapshots/
 *.kicad_prl
 *.sch-bak
 *~
@@ -21,6 +22,7 @@ gerber/*
 *-save.pro
 *-save.kicad_pcb
 fp-info-cache
+Thumbs.db*
 
 # Netlist files (exported from Eeschema)
 *.net
@@ -33,10 +35,17 @@ fp-info-cache
 *.xml
 *.csv
 
-# Production output
-jlcpcb/production_files
-jlcpcb/gerber
-jlcpcb/project.db
+# JLCPCB placement corrections are source, not export
+!jlcpcb-corrections.csv
+
+# Documentation BOM export (export-doc.sh -> doc/) is tracked
+!doc/*.csv
+
+# Datasheets are added explicitly (git add -f)
+doc/datasheets/
+
+# Production output (export-production.sh -> production/<mfr>/)
+production/
 
 # 3D-Print
 *.3mf

@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 * Add RAM statistics to dashboard system info and the `SysInfo` response.
 
 ### Fixes / Improvements
+* PCB: Update to KiCad 10 and improved automated export.
 * OTA: the device announces its OTA service under its configured hostname.
 * Web interface: security fixes.
 * Logging: output fixes.

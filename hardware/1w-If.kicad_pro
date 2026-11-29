@@ -127,7 +127,7 @@
         "max_error": 0.005,
         "min_clearance": 0.2032,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.025,
+        "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.25,
@@ -752,7 +752,7 @@
   },
   "schematic": {
     "annotate_start_num": 0,
-    "bom_export_filename": "../doc/hardware/1w-If_bom.csv",
+    "bom_export_filename": "doc/1w-If_bom.csv",
     "bom_fmt_presets": [],
     "bom_fmt_settings": {
       "field_delimiter": ",",
@@ -872,7 +872,7 @@
       "workbook_filename": ""
     },
     "page_layout_descr_file": "",
-    "plot_directory": "../doc/hardware/",
+    "plot_directory": "doc/",
     "space_save_all_events": true,
     "spice_current_sheet_as_root": false,
     "spice_external_command": "spice \"%I\"",

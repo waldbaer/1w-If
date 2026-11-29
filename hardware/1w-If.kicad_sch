@@ -15598,6 +15598,15 @@
 				(hide yes)
 			)
 		)
+		(property "LCSC" "C7171"
+			(at 57.15 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "52a309e4-4e98-4afb-bf6e-dd50b745069b")
 		)

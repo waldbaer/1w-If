@@ -1,0 +1,173 @@
+{
+  "version": 2,
+  "waivers": [
+    {
+      "rule": "edge_clearance_zone",
+      "items": [
+        "GND"
+      ],
+      "reason": "kct false positive at the R3 board-corner arcs (polygonised outline): measured against the true outline every fill point is >= 0.30 mm from the edge (2026-11-29); KiCad DRC copper_edge_clearance (error, 0.3 mm) is clean",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "X1",
+        "X2"
+      ],
+      "reason": "WAGO 2601 terminals clipped together (power + debug)",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "H5",
+        "U1"
+      ],
+      "reason": "mounting hole under the upside-down plugged WT32-ETH01",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "H4",
+        "U1"
+      ],
+      "reason": "mounting hole under the upside-down plugged WT32-ETH01",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "X6",
+        "X7"
+      ],
+      "reason": "WAGO 2601 terminals clipped together (1-Wire Ch3 + Ch4)",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "H2",
+        "X7"
+      ],
+      "reason": "screw-head circle touches the terminal body; no copper conflict",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "X4",
+        "X5"
+      ],
+      "reason": "WAGO 2601 terminals clipped together (1-Wire Ch1 + Ch2)",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "H1",
+        "X1"
+      ],
+      "reason": "screw-head circle touches the terminal body; no copper conflict",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "courtyards_overlap",
+      "items": [
+        "X5",
+        "X6"
+      ],
+      "reason": "WAGO 2601 terminals clipped together (1-Wire Ch2 + Ch3)",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "netclass_clearance_unsupported",
+      "items": [
+        "net_settings"
+      ],
+      "reason": "kct cannot parse the regex net-class patterns; KiCad DRC verifies the net-class clearances",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "footprint_outside_board",
+      "items": [
+        "U1"
+      ],
+      "reason": "WT32-ETH01 module overhangs the board edge by design (inverted mount); it is plugged by hand, not assembled",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X2 line {858bcccd-d6a0-461b-adf0-979f731894af}",
+        "X1-3"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X7 line {5dc9a430-c468-4d4d-82ae-019b3ca05ccd}",
+        "X6-4"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X4 line {35000421-77ae-446e-811c-f4fce060e00b}",
+        "X5-1"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X5 line {78a673f7-7bb8-438b-9e49-5be203402060}",
+        "X6-1"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X5 line {16bf08a3-52ba-4f86-9f74-9ec1aff37582}",
+        "X4-4"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X1 line {ebc2d565-107d-488b-96e5-4b220d280f5f}",
+        "X2-1"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X6 line {ed27bdca-23ac-41de-b9e5-b351c0279f91}",
+        "X7-1"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    },
+    {
+      "rule": "silk_pad_clearance",
+      "items": [
+        "X6 line {916bfc88-cd51-4e86-b176-e201ecef81e9}",
+        "X5-4"
+      ],
+      "reason": "body outline of a clipped terminal over its neighbour's pad; JLCPCB clips silk on pads",
+      "issue": "DFM review for export-production.sh, 2026-11-29"
+    }
+  ]
+}
