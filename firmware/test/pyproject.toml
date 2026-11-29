@@ -7,10 +7,10 @@ license = { text = "MIT" }
 
 # ---- Dependencies ----------------------------------------------------------------------------------------------------
 requires-python = ">=3.13"
-dependencies = ["paho-mqtt==2.1.0", "PyYAML==6.0.3"]
+dependencies = ["paho-mqtt==2.1.0", "requests==2.34.2", "websocket-client==1.9.2", "PyYAML==6.0.3"]
 [dependency-groups]
 lint = ["ruff==0.14.3"]
-pytest = ["pytest-cov==7.0.0", "pytest-mock==3.15.1"]
+pytest = ["pytest-cov==7.0.0", "pytest-mock==3.15.1", "pytest-playwright==0.10.0"]
 
 [build-system]
 requires = ["pdm-backend"]
@@ -21,7 +21,9 @@ build-backend = "pdm.backend"
 [tool.pdm.scripts]
 lint = "ruff check ."
 format = "ruff format ."
+format-check = "ruff format --check --diff ."  # as in the CI (lint: ruff check)
 tests = "pytest --verbose"
+install-browser = "playwright install chromium"
 
 # ---- Ruff ------------------------------------------------------------------------------------------------------------
 
@@ -82,7 +84,15 @@ disable = [
 # ---- pytest ----------------------------------------------------------------------------------------------------------
 
 [tool.pytest.ini_options]
-markers = ["mqtt_capture_data: MQTT config"]
+markers = [
+    "mqtt_capture_data: MQTT config",
+    "config_change: stores test values in the board's configuration (restored in the teardown)",
+    "restart: restarts the board",
+    "ota: uploads firmware through the web interface",
+    "slow: runs longer than a few minutes, only with --run-slow",
+    "browser: runs in a headless Chromium (Playwright)",
+]
+addopts = "--strict-markers --screenshot only-on-failure --tracing retain-on-failure"
 log_cli = true
 log_cli_level = "DEBUG"
 log_cli_format = "%(asctime)s.%(msecs)03d [%(levelname)8s] %(message)s"

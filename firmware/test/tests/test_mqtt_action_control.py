@@ -1,9 +1,9 @@
 import json
+import re
+import socket
 import time
 
 import pytest
-import re
-import socket
 
 from tests.env.config_model import ConfigModel
 from tests.env.logger import Logger
@@ -90,6 +90,7 @@ def test_mqtt_protocol_sysinfo(mqtt_capture) -> None:
     socket.inet_aton(eth_info.get(p.ATTRIB_SYSINFO_ETHERNET_IP))
     assert re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$").match(eth_info.get(p.ATTRIB_SYSINFO_ETHERNET_MAC))
     assert 10 <= eth_info.get(p.ATTRIB_SYSINFO_ETHERNET_LINK_SPEED) <= 1000
-    assert eth_info.get(p.ATTRIB_SYSINFO_ETHERNET_LINK_MODE) in {p.VALUE_SYSINFO_ETHERNET_LINK_MODE_FULL_DUPLEX,
-                                                                 p.VALUE_SYSINFO_ETHERNET_LINK_MODE_HALF_DUPLEX}
-
+    assert eth_info.get(p.ATTRIB_SYSINFO_ETHERNET_LINK_MODE) in {
+        p.VALUE_SYSINFO_ETHERNET_LINK_MODE_FULL_DUPLEX,
+        p.VALUE_SYSINFO_ETHERNET_LINK_MODE_HALF_DUPLEX,
+    }
