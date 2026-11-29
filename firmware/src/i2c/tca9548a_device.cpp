@@ -10,8 +10,6 @@ namespace i2c {
 Tca9548aDevice::Tca9548aDevice(I2CBus& bus, std::uint8_t address) : I2CDevice{bus, address} {}
 
 auto Tca9548aDevice::Begin() -> bool {
-  bool result{true};
-
   std::uint8_t status{0};
   if (read(&status, 1) != ERROR_OK) {
     logger_.Error("[TCA9548A] setup failed: any channel already open");

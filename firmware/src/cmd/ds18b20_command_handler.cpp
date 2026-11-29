@@ -29,6 +29,9 @@ auto Ds18b20CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
     bool is_present{false};
     one_wire::OneWireBus::BusId bus_id{0};
     bool const scan_result{one_wire_system_->Scan(device_addr, is_present, bus_id)};
+    if (!scan_result) {
+      logger_.Warn("[DS18B20 CmdHandler] Scan for device failed [device_id=%s]", device_addr.Format().c_str());
+    }
 
     if (is_present) {
       json_device[json::kChannel] = bus_id;

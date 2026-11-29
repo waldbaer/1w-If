@@ -54,7 +54,6 @@ auto Ds2484OneWireBus::SearchNextDevice() -> std::uint64_t {
 
     bool id_bit;
     bool cmp_id_bit;
-    bool branch_before{branch};
     if (!bus_master_.OneWireTriple(&branch, &id_bit, &cmp_id_bit)) {
       logger_.Warn("[DS484] OneWireTriple error. Quitting. bit_number:%d", bit_number);
       return 0;
@@ -69,8 +68,6 @@ auto Ds2484OneWireBus::SearchNextDevice() -> std::uint64_t {
     if (!id_bit && !cmp_id_bit && !branch) {
       last_zero = bit_number;
     }
-
-    // logger_.Verbose("[DS2484]: %d %d branch: %d %d\n", id_bit, cmp_id_bit, branch_before, branch);
 
     if (branch) {
       address |= bit_mask;

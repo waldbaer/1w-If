@@ -29,8 +29,8 @@ class Tca9548aI2CBus : public I2CBus {
  private:
   logging::Logger& logger_{logging::logger_g};
 
-  Tca9548aDevice::ChannelId channel_;
   Tca9548aDevice& parent_;
+  Tca9548aDevice::ChannelId channel_;
 };
 
 }  // namespace i2c

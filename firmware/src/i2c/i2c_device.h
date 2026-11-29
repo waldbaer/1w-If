@@ -30,8 +30,8 @@ class I2CDevice {
   ErrorCode write(std::uint8_t const* data, size_t len, bool stop = true);
 
  protected:
-  std::uint8_t address_;  // I2C device address
   I2CBus& bus_;
+  std::uint8_t address_;  // I2C device address
 };
 
 }  // namespace i2c

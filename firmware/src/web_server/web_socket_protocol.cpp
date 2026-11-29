@@ -28,8 +28,7 @@ auto WebSocketProtocol::SerializeOneWireDeviceMap(one_wire::OneWireSystem& one_w
 
   one_wire::OneWireSystem::DeviceMap const& devices_map{one_wire_system.GetAvailableDevices()};
 
-  for (std::pair<one_wire::OneWireAddress, std::shared_ptr<one_wire::OneWireDevice>> const& device_entry :
-       devices_map) {
+  for (one_wire::OneWireSystem::DeviceMap::value_type const& device_entry : devices_map) {
     JsonObject device_json{devices_json.add<JsonObject>()};
     device_json[cmd::json::kChannel] = device_entry.second->GetBusId();
     device_json[cmd::json::kDeviceId] = device_entry.first.Format();

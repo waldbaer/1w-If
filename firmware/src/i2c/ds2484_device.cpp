@@ -255,8 +255,6 @@ auto Ds2484Device::WriteOneWirePortConfig(ControlByteParamSelection parameter_se
               (parameter_value <= 0x0F)};                     // 4 bit parameter value
 
   if (result) {
-    std::uint8_t control_byte{};
-
     std::uint8_t adjust_port_config_cmd[2]{
         ToUnderlying(Command::AdjustOneWirePort),
         // param: ControlByte with single parameter value

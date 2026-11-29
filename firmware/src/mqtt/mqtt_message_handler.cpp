@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
+#include <string_view>
+
 #include "cmd/command.h"
 #include "cmd/command_handler.h"
 #include "cmd/json_builder.h"
@@ -25,9 +27,9 @@ auto MqttMessageHandler::Begin(MqttClient* mqtt_client, cmd::CommandHandler* com
 
   mqtt_client_->OnConnectionStateChange([this](ConnectionState connection_state) {
     if (connection_state == ConnectionState::kConnected) {
-      MqttMsgId msg_id{mqtt_client_->Subscribe(
-          mqtt_client_->GetTopicCmd(),
-          [this](String topic, String payload, MqttMsgProps props) { ProcessMessage(topic, payload, props); })};
+      mqtt_client_->Subscribe(mqtt_client_->GetTopicCmd(), [this](String topic, String payload, MqttMsgProps props) {
+        ProcessMessage(topic, payload, props);
+      });
     }
   });
 
@@ -225,7 +227,7 @@ auto MqttMessageHandler::SendCommandResponse(JsonDocument& command_result) -> vo
 }
 
 auto MqttMessageHandler::SendErrorResponse(char const* error_message, char const* request_json) -> void {
-  if (request_json != "") {
+  if ((request_json != nullptr) && !std::string_view{request_json}.empty()) {
     // Try to deserialize the original request json string
     JsonDocument request_json_deserialized{};
     DeserializationError const deserialize_result{deserializeJson(request_json_deserialized, request_json)};
