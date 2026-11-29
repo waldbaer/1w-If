@@ -4,7 +4,6 @@
 #include <ArduinoLog.h>
 
 #include "time/time_util.h"
-#include "util/language.h"
 
 namespace owif {
 namespace logging {

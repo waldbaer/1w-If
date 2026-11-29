@@ -9,7 +9,7 @@
 #include "ethernet/ethernet.h"
 #include "logging/web_socket_logger.h"
 #include "time/time_util.h"
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 #include "version_info.h"
 #include "web_server/web_socket_protocol.h"
 
@@ -17,12 +17,12 @@ namespace owif {
 namespace web_server {
 
 auto WebServer::Begin(one_wire::OneWireSystem& one_wire_system) -> bool {
-  logger_.Debug(F("[WebServer] Setup..."));
+  logger_.Debug("[WebServer] Setup...");
 
   one_wire_system_ = &one_wire_system;
 
   if (!LittleFS.begin()) {
-    logger_.Error(F("[WebServer] LittleFS setup failed"));
+    logger_.Error("[WebServer] LittleFS setup failed");
     return false;
   }
 
@@ -58,9 +58,9 @@ auto WebServer::Begin(one_wire::OneWireSystem& one_wire_system) -> bool {
                              uint8_t* data, size_t len) {
     if (type == WS_EVT_CONNECT) {
       owif::logging::web_socket_logger_g.LogFullHistory(client);
-      logger_.Debug(F("[WebServer] client %u connected to WebSocket"), client->id());
+      logger_.Debug("[WebServer] client %u connected to WebSocket", client->id());
     } else if (type == WS_EVT_DISCONNECT) {
-      logger_.Debug(F("[WebServer] client %u disconnected from WebSocket"), client->id());
+      logger_.Debug("[WebServer] client %u disconnected from WebSocket", client->id());
     }
   });
   web_server_.addHandler(&web_socket_);
@@ -78,7 +78,7 @@ auto WebServer::Loop() -> void {
 
   for (SessionsMap::iterator session = sessions_.begin(); session != sessions_.end();) {
     if (session->second.expires_at_ms <= now) {
-      logger_.Verbose(F("[WebServer] session expired. Last activity: %s"),
+      logger_.Verbose("[WebServer] session expired. Last activity: %s",
                       time::TimeUtil::Format(session->second.last_activity_ms).c_str());
       session = sessions_.erase(session);
     } else {
@@ -89,7 +89,7 @@ auto WebServer::Loop() -> void {
   // Execute restart command
   if (restart_time_ != 0 && now >= restart_time_) {
     restart_time_ = 0;
-    logger_.Info(F("[WebServer] >> RESTART Hardware << (requested by WebServer)"));
+    logger_.Info("[WebServer] >> RESTART Hardware << (requested by WebServer)");
     ESP.restart();
   }
 
@@ -101,12 +101,12 @@ auto WebServer::Loop() -> void {
 
 auto WebServer::OnConnectionStateChange(ethernet::ConnectionState connection_state) -> void {
   if (connection_state == ethernet::ConnectionState::kConnected) {
-    logger_.Debug(F("[WebServer] Ethernet state changed: Starting Webserver..."));
+    logger_.Debug("[WebServer] Ethernet state changed: Starting Webserver...");
 
     web_server_.begin();
     is_running_ = true;
   } else if (connection_state == ethernet::ConnectionState::kDisconnected) {
-    logger_.Debug(F("[WebServer] Ethernet state changed: Stopping Webserver..."));
+    logger_.Debug("[WebServer] Ethernet state changed: Stopping Webserver...");
     web_server_.end();
   }
 }
@@ -147,7 +147,7 @@ auto WebServer::CheckAuthentication(AsyncWebServerRequest* request) -> bool {
           found_session->second.expires_at_ms = now + kSessionTimeoutMs;
           result = true;
         } else {
-          logger_.Verbose(F("[WebServer] session expired. Last activity: %s"),
+          logger_.Verbose("[WebServer] session expired. Last activity: %s",
                           time::TimeUtil::Format(found_session->second.last_activity_ms).c_str());
           sessions_.erase(found_session);  // Session expired
         }
@@ -183,7 +183,7 @@ auto WebServer::HandleLoginGet(AsyncWebServerRequest* request) -> void {
     if (var == kTemplateVarHostname) {
       return String{ETH.getHostname()};
     } else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
+      logger_.Warn("[WebServer] Ignoring HTML template variable: %s", var.c_str());
       return String{};
     }
   });
@@ -191,7 +191,7 @@ auto WebServer::HandleLoginGet(AsyncWebServerRequest* request) -> void {
 
 auto WebServer::HandleLoginPost(AsyncWebServerRequest* request) -> void {
   if (!request->hasParam(kLoginParamUser, true) || !request->hasParam(kLoginParamPassword, true)) {
-    logger_.Debug(F("[WebServer] Missing/Inconsistent login parameters"));
+    logger_.Debug("[WebServer] Missing/Inconsistent login parameters");
     request->send(ToUnderlying(ResponseCode::BadRequest), kContextTypePlain, "Missing parameters");
     return;
   }
@@ -199,14 +199,14 @@ auto WebServer::HandleLoginPost(AsyncWebServerRequest* request) -> void {
   AsyncWebParameter const* param_user{request->getParam(kLoginParamUser, true)};
   AsyncWebParameter const* param_pass{request->getParam(kLoginParamPassword, true)};
   if (param_user == nullptr || param_pass == nullptr) {
-    logger_.Debug(F("[WebServer] Missing/Inconsistent login parameters"));
+    logger_.Debug("[WebServer] Missing/Inconsistent login parameters");
     request->send(ToUnderlying(ResponseCode::BadRequest), kContextTypePlain, "Bad request");
     return;
   }
 
   String const& user{param_user->value()};
   String const& pass{param_pass->value()};
-  logger_.Debug(F("[WebServer] Checking login from user '%s'"), user.c_str());
+  logger_.Debug("[WebServer] Checking login from user '%s'", user.c_str());
 
   config::WebServerConfig const webserver_config{config::persistency_g.LoadWebServerConfig()};
   if (ConstTimeEquals(user, webserver_config.GetUser()) && ConstTimeEquals(pass, webserver_config.GetPassword())) {
@@ -265,7 +265,7 @@ auto WebServer::HandleDashboard(AsyncWebServerRequest* request) -> void {
       char formatted_eth_info[formatted_eth_info_size];
       snprintf(formatted_eth_info, formatted_eth_info_size, "IP: %s MAC: %s Speed: %u Mbit/s (%s)",
                ETH.localIP().toString().c_str(), ETH.macAddress().c_str(), ETH.linkSpeed(),
-               ETH.fullDuplex() ? F("FULL_DUPLEX") : F("HALF_DUPLEX"));
+               ETH.fullDuplex() ? "FULL_DUPLEX" : "HALF_DUPLEX");
 
       return String{formatted_eth_info};
     } else if (var == "BOARD_TEMP") {
@@ -293,7 +293,7 @@ auto WebServer::HandleDashboard(AsyncWebServerRequest* request) -> void {
 
       return String{formatted_ram_usage};
     } else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
+      logger_.Warn("[WebServer] Ignoring HTML template variable: %s", var.c_str());
       return String{};
     }
   });
@@ -316,7 +316,7 @@ auto WebServer::HandleSave(AsyncWebServerRequest* request) -> void {
     return;
   }
 
-  logger_.Debug(F("[WebServer] Saving config..."));
+  logger_.Debug("[WebServer] Saving config...");
 
   // ---- Store LoggingConfig ----
   config::LoggingConfig logging_config{config::persistency_g.LoadLoggingConfig()};
@@ -433,7 +433,7 @@ auto WebServer::HandleSave(AsyncWebServerRequest* request) -> void {
   config::persistency_g.StoreNtpConfig(ntp_config);
 
   // ---- All parts updated: Send response ----
-  logging::logger_g.Info(F("[WebServer] Updated configuration:"));
+  logging::logger_g.Info("[WebServer] Updated configuration:");
   config::persistency_g.PrettyPrint(logging::logger_g);
 
   request->send(ToUnderlying(ResponseCode::OK), kContextTypeHtml, "Stored! Restart necessary...");
@@ -461,7 +461,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   }
                   // LoggingConfig
                   else if (var == "LOG_LEVEL") {
-                    return String{static_cast<std::underlying_type_t<logging::LogLevel>>(logging_config.GetLogLevel())};
+                    return String(ToUnderlying(logging_config.GetLogLevel()));
                   } else if (var == "LOG_SERIAL") {
                     return ToTemplateCheckOption(logging_config.GetSerialLogEnabled());
                   } else if (var == "LOG_WEB") {
@@ -487,7 +487,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   }
                   // OtaConfig
                   else if (var == "OTA_PORT") {
-                    return String{ota_config.GetPort()};
+                    return String(ota_config.GetPort());
                   }
                   // WebServerConfig
                   else if (var == "WEBSERVER_USER") {
@@ -497,7 +497,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   else if (var == "MQTT_SERVER") {
                     return mqtt_config.GetServerAddr();
                   } else if (var == "MQTT_PORT") {
-                    return String{mqtt_config.GetServerPort()};
+                    return String(mqtt_config.GetServerPort());
                   } else if (var == "MQTT_USER") {
                     return mqtt_config.GetUser();
                   } else if (var == "MQTT_TOPIC") {
@@ -505,7 +505,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   } else if (var == "MQTT_CLIENT_ID") {
                     return mqtt_config.GetClientId();
                   } else if (var == "MQTT_RECON_TIMEOUT") {
-                    return String{mqtt_config.GetReconnectTimeout()};
+                    return String(mqtt_config.GetReconnectTimeout());
                   }
                   // NtpConfig
                   else if (var == "NTP_SERVER") {
@@ -515,7 +515,7 @@ auto WebServer::HandleConfig(AsyncWebServerRequest* request) -> void {
                   }
                   // Unknown
                   else {
-                    logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
+                    logger_.Warn("[WebServer] Ignoring HTML template variable: %s", var.c_str());
                     return String();
                   }
                 });
@@ -531,7 +531,7 @@ auto WebServer::HandleOta(AsyncWebServerRequest* request) -> void {
       return String{ETH.getHostname()};
     }  // Unknown
     else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
+      logger_.Warn("[WebServer] Ignoring HTML template variable: %s", var.c_str());
       return String();
     }
   });
@@ -542,7 +542,7 @@ auto WebServer::HandleOtaRequest(AsyncWebServerRequest* request) -> void {
     // Never finish an update without a valid session: abort a running one (e.g. session expired during the upload).
     if (Update.isRunning()) {
       Update.abort();
-      logger_.Warn(F("[WebServer] OTA update aborted: no valid session"));
+      logger_.Warn("[WebServer] OTA update aborted: no valid session");
     }
     RedirectTo(request, "/login");
     return;
@@ -562,13 +562,13 @@ auto WebServer::HandleOtaUpdate(AsyncWebServerRequest* request, String const& fi
   // Every chunk is checked: an upload without a valid session never starts an update and never writes to flash.
   if (!CheckAuthentication(request)) {
     if (!index) {
-      logger_.Warn(F("[WebServer] OTA update rejected: no valid session"));
+      logger_.Warn("[WebServer] OTA update rejected: no valid session");
     }
     return;
   }
 
   if (!index) {
-    logger_.Debug(F("[WebServer] OTA update start: %s"), filename.c_str());
+    logger_.Debug("[WebServer] OTA update start: %s", filename.c_str());
     if (!Update.begin(UPDATE_SIZE_UNKNOWN)) {
       LogOtaUpdateError();
     }
@@ -580,7 +580,7 @@ auto WebServer::HandleOtaUpdate(AsyncWebServerRequest* request, String const& fi
   }
   if (final && Update.isRunning()) {
     if (Update.end(true)) {
-      logger_.Debug(F("[WebServer] OTA update completed: %u bytes"), index + len);
+      logger_.Debug("[WebServer] OTA update completed: %u bytes", index + len);
     } else {
       LogOtaUpdateError();
     }
@@ -589,7 +589,7 @@ auto WebServer::HandleOtaUpdate(AsyncWebServerRequest* request, String const& fi
 
 auto WebServer::LogOtaUpdateError() -> void {
   // Logged instead of printed to Serial: serial logging may be disabled.
-  logger_.Error(F("[WebServer] OTA update error: %s"), Update.errorString());
+  logger_.Error("[WebServer] OTA update error: %s", Update.errorString());
 }
 
 auto WebServer::HandleConsole(AsyncWebServerRequest* request) -> void {
@@ -602,7 +602,7 @@ auto WebServer::HandleConsole(AsyncWebServerRequest* request) -> void {
       return String{ETH.getHostname()};
     }  // Unknown
     else {
-      logger_.Warn(F("[WebServer] Ignoring HTML template variable: %s"), var.c_str());
+      logger_.Warn("[WebServer] Ignoring HTML template variable: %s", var.c_str());
       return String();
     }
   });

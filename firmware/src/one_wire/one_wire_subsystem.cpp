@@ -14,7 +14,6 @@
 #include "one_wire/ds2438.h"
 #include "one_wire/ds2484_one_wire_bus.h"
 #include "one_wire/one_wire_device.h"
-#include "util/language.h"
 
 namespace owif {
 namespace one_wire {
@@ -32,11 +31,11 @@ auto OneWireSystem::Begin(config::OneWireConfig const& config) -> bool {
 
   config_ = config;
 
-  logger_.Debug(F("[OneWireSystem] Setup I2C bus & multiplexer..."));
+  logger_.Debug("[OneWireSystem] Setup I2C bus & multiplexer...");
   i2c_bus_.Begin();
   i2c_multiplexer_.Begin();
 
-  logger_.Debug(F("[OneWireSystem] Setup 1-wire bus channels..."));
+  logger_.Debug("[OneWireSystem] Setup 1-wire bus channels...");
 
   for (std::uint8_t channel_id_zero_based{0}; channel_id_zero_based < kOneWireChannels; channel_id_zero_based++) {
     config::OneWireChannelConfig const& ow_channel_config{config.GetChannelConfig(channel_id_zero_based)};
@@ -74,11 +73,11 @@ auto OneWireSystem::Begin(config::OneWireConfig const& config) -> bool {
     std::uint32_t const start_time{millis()};
     Scan();
     std::uint32_t const scan_time{millis() - start_time};
-    logger_.Info(F("[OneWireSystem] Initial 1-wire bus scan: found %u devices in %u ms"), ow_available_devices_.size(),
+    logger_.Info("[OneWireSystem] Initial 1-wire bus scan: found %u devices in %u ms", ow_available_devices_.size(),
                  scan_time);
     for (DeviceMap::value_type const& ow_device : ow_available_devices_) {
-      logger_.Info(F("[OneWireSystem]   1-wire device: %s | channel: %d"),
-                   ow_device.second->GetAddress().Format().c_str(), ow_device.second->GetBusId());
+      logger_.Info("[OneWireSystem]   1-wire device: %s | channel: %d", ow_device.second->GetAddress().Format().c_str(),
+                   ow_device.second->GetBusId());
     }
   }
 
@@ -296,7 +295,7 @@ auto OneWireSystem::CreateDevice(OneWireBus& bus, OneWireAddress const& address)
     bool setup_result{result->Begin()};
     if (!setup_result) {
       result = nullptr;
-      logger_.Error(F("[OneWireSystem] Failed to setup 1-wire device with address '%s'"), address.Format().c_str());
+      logger_.Error("[OneWireSystem] Failed to setup 1-wire device with address '%s'", address.Format().c_str());
     }
   }
 

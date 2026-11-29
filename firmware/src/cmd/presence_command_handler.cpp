@@ -24,7 +24,7 @@ auto PresenceCommandHandler::ProcessPresenceSingleDevice(Command& cmd, char cons
   // ---- Scan for specific device ----
   one_wire::OneWireAddress const& searched_device{cmd.param1.param_value.device_id};
 
-  logger_.Debug(F("[CmdHandler] Processing command 'Scan' [device_id=%s]"), searched_device.Format().c_str());
+  logger_.Debug("[CmdHandler] Processing command 'Scan' [device_id=%s]", searched_device.Format().c_str());
 
   one_wire::OneWireBus::BusId bus_id{0};
   bool is_present{false};
@@ -52,7 +52,7 @@ auto PresenceCommandHandler::ProcessPresenceDeviceFamily(Command& cmd, char cons
     -> void {
   // ---- Scan for specific device family ----
   one_wire::OneWireAddress::FamilyCode const& searched_family_code{cmd.param2.param_value.family_code};
-  logger_.Debug(F("[CmdHandler] Processing command 'Scan' [family_code=%X]"), searched_family_code);
+  logger_.Debug("[CmdHandler] Processing command 'Scan' [family_code=%X]", searched_family_code);
 
   // Scan bus for specific device family
   bool const scan_result{one_wire_system_->Scan(searched_family_code)};
@@ -81,7 +81,7 @@ auto PresenceCommandHandler::ProcessPresenceDeviceFamily(Command& cmd, char cons
 
 auto PresenceCommandHandler::ProcessPresenceScanAll(Command& cmd) -> void {
   // ---- Scan for all available devices ----
-  logger_.Debug(F("[CmdHandler] Processing command 'Scan' [all]"));
+  logger_.Debug("[CmdHandler] Processing command 'Scan' [all]");
 
   bool const scan_result{one_wire_system_->Scan()};  // Scan bus for all available devices
   if (scan_result) {

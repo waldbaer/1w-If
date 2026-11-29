@@ -65,13 +65,13 @@ class Ethernet {
   auto GetEthernetClient() -> Client&;
 
  private:
-  auto OnEthernetEvent(WiFiEvent_t event, WiFiEventInfo_t event_info) -> void;
+  auto OnEthernetEvent(arduino_event_id_t event, arduino_event_info_t event_info) -> void;
   auto NotifyConnectionStateChangeHandlers() -> void;
 
   logging::Logger& logger_{logging::logger_g};
   config::EthernetConfig ethernet_config_{};
 
-  WiFiClient ethernet_client_{};
+  NetworkClient ethernet_client_{};
   ConnectionState connection_state_{ConnectionState::kDisconnected};
 
   std::vector<ConnectionStateChangeHandler> connection_state_change_handlers_{};

@@ -19,16 +19,16 @@ enum RecoveryCode {
 
 class ArduinoI2CBus : public I2CBus {
  public:
-  ArduinoI2CBus(TwoWire &two_wire, std::uint8_t sda_pin, std::uint8_t scl_pin, std::uint32_t frequency,
+  ArduinoI2CBus(TwoWire& two_wire, std::uint8_t sda_pin, std::uint8_t scl_pin, std::uint32_t frequency,
                 std::uint32_t timeout = 0);
 
   auto Begin() -> bool;
 
-  auto readv(uint8_t address, ReadBuffer *buffers, size_t cnt) -> ErrorCode override;
-  auto writev(uint8_t address, WriteBuffer *buffers, size_t cnt, bool stop) -> ErrorCode override;
+  auto readv(uint8_t address, ReadBuffer* buffers, size_t cnt) -> ErrorCode override;
+  auto writev(uint8_t address, WriteBuffer* buffers, size_t cnt, bool stop) -> ErrorCode override;
 
  protected:
-  TwoWire &two_wire_;
+  TwoWire& two_wire_;
   std::uint8_t sda_pin_;
   std::uint8_t scl_pin_;
   std::uint32_t frequency_;
@@ -39,7 +39,7 @@ class ArduinoI2CBus : public I2CBus {
  private:
   auto Recover() -> void;
 
-  logging::Logger &logger_{logging::logger_g};
+  logging::Logger& logger_{logging::logger_g};
 
   RecoveryCode recovery_result_;
 };

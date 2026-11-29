@@ -2,19 +2,19 @@
 
 #include <Arduino.h>
 
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace i2c {
 
-Tca9548aDevice::Tca9548aDevice(I2CBus &bus, std::uint8_t address) : I2CDevice{bus, address} {}
+Tca9548aDevice::Tca9548aDevice(I2CBus& bus, std::uint8_t address) : I2CDevice{bus, address} {}
 
 auto Tca9548aDevice::Begin() -> bool {
   bool result{true};
 
   std::uint8_t status{0};
   if (read(&status, 1) != ERROR_OK) {
-    logger_.Error(F("[TCA9548A] setup failed: any channel already open"));
+    logger_.Error("[TCA9548A] setup failed: any channel already open");
     return false;
   }
 
@@ -31,7 +31,7 @@ auto Tca9548aDevice::switch_to_channel(ChannelId channel) -> ErrorCode {
       result = write(&channel_val, 1);
     }
   } else {
-    logger_.Error(F("[TCA9548A] channel switch: device not initialized"));
+    logger_.Error("[TCA9548A] channel switch: device not initialized");
   }
   return result;
 }
@@ -43,11 +43,11 @@ auto Tca9548aDevice::disable_all_channels() -> ErrorCode {
   if (is_initialized_) {
     result = write(&kDisableChannelsCommands, 1);
   } else {
-    logger_.Error(F("[TCA9548A] disable all channels: device not initialized"));
+    logger_.Error("[TCA9548A] disable all channels: device not initialized");
   }
 
   if (result != ErrorCode::ERROR_OK) {
-    logger_.Error(F("[TCA9548A] disable all channels failed"));
+    logger_.Error("[TCA9548A] disable all channels failed");
   }
   return result;
 }

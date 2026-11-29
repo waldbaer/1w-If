@@ -54,9 +54,9 @@ auto owif_setup() -> void {
   SetupTerminateHandler();
 
   // Print Version and Configuration
-  logging::logger_g.Info(F("[main] +-- 1-Wire Interface -----------------------------"));
-  logging::logger_g.Info(F("[main] | Version: %s"), kOwIfVersion);
-  logging::logger_g.Info(F("[main] +-------------------------------------------------"));
+  logging::logger_g.Info("[main] +-- 1-Wire Interface -----------------------------");
+  logging::logger_g.Info("[main] | Version: %s", kOwIfVersion);
+  logging::logger_g.Info("[main] +-------------------------------------------------");
 
   config::persistency_g.PrettyPrint(logging::logger_g);
 
@@ -73,13 +73,13 @@ auto owif_setup() -> void {
   setup_result &= ethernet::ethernet_g.Begin();
 
   if (setup_result) {
-    logging::logger_g.Info(F("[main] Initialization finished. All sub-subsystems are initialized."));
+    logging::logger_g.Info("[main] Initialization finished. All sub-subsystems are initialized.");
 
     // Flash status LED 2 times and finally turn it on.
     logging::status_led_g.Flash(2);
     logging::status_led_g.On();
   } else {
-    logging::logger_g.Abort(F("[main] Initialization failed. Please check previous outputs."));
+    logging::logger_g.Abort("[main] Initialization failed. Please check previous outputs.");
 
     // Flash status LED 10 times and finally turn it off.
     logging::status_led_g.Flash(10);

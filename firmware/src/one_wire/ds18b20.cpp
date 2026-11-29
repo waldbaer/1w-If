@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 #include "util/crc.h"
-#include "util/language.h"
+#include "util/type_trait_utils.h"
 
 namespace owif {
 namespace one_wire {
@@ -68,7 +68,7 @@ auto Ds18b20::Begin() -> bool {
 auto Ds18b20::SampleTemperature(bool skip_rom_select) -> bool {
   bool const result{SendCommand(ToUnderlying(Command::ConvertTemperature), skip_rom_select)};
   if (!result) {
-    logger_.Error(F("[DS1820B] Start temperature conversion failed"));
+    logger_.Error("[DS1820B] Start temperature conversion failed");
   }
   return result;
 }
@@ -115,7 +115,7 @@ auto Ds18b20::ReadScratchpad() -> bool {
   }
 
   if (!result) {
-    logger_.Warn(F("[DS1820B] Read scratchpad failed"));
+    logger_.Warn("[DS1820B] Read scratchpad failed");
   }
   return result;
 }
@@ -124,7 +124,7 @@ auto Ds18b20::CheckScratchpad() -> bool {
   bool const result{util::crc8(scratch_pad_, 8) == scratch_pad_[8]};
 
   if (!result) {
-    logger_.Error(F("[DS1820B] scratchpad CRC error detected"));
+    logger_.Error("[DS1820B] scratchpad CRC error detected");
   }
   return result;
 }

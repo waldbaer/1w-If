@@ -38,7 +38,7 @@ auto Ds18b20CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
 
     command_handler_->SendCommandResponse(cmd, response_json);
   } else if (cmd.param3.param_value.device_attribute == DeviceAttributeType::Temperature) {
-    logger_.Debug(F("[DS18B20 CmdHandler] Processing command 'read' [sub_action=%u][device_id=%s]"), cmd.sub_action,
+    logger_.Debug("[DS18B20 CmdHandler] Processing command 'read' [sub_action=%u][device_id=%s]", cmd.sub_action,
                   device_addr.Format().c_str());
 
     std::shared_ptr<one_wire::OneWireDevice> ow_device{one_wire_system_->GetAvailableDevice(device_addr)};
@@ -72,7 +72,7 @@ auto Ds18b20CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
             command_handler_->SendErrorResponse(cmd, "Failed to get DS18B20 temperature.");
           }
         } else {
-          logger_.Error(F("[DS18B20 CmdHandler] Unknown sub-action state %u"), cmd.sub_action);
+          logger_.Error("[DS18B20 CmdHandler] Unknown sub-action state %u", cmd.sub_action);
         }
       } else {
         command_handler_->SendErrorResponse(cmd, "Failed to access DS18B20 1-Wire device.");
@@ -89,7 +89,7 @@ auto Ds18b20CommandHandler::ProcessReadSingleDevice(Command& cmd) -> void {
 auto Ds18b20CommandHandler::ProcessReadDeviceFamily(Command& cmd) -> void {
   if (cmd.param3.param_value.device_attribute == DeviceAttributeType::Temperature) {
     one_wire::OneWireAddress::FamilyCode const& family_code{cmd.param2.param_value.family_code};
-    logger_.Debug(F("[DS18B20 CmdHandler] Processing command 'read' [sub_action=%u][family_code=%X]"), cmd.sub_action,
+    logger_.Debug("[DS18B20 CmdHandler] Processing command 'read' [sub_action=%u][family_code=%X]", cmd.sub_action,
                   family_code);
 
     DeviceMap const ow_devices{one_wire_system_->GetAvailableDevices(family_code)};
@@ -103,8 +103,7 @@ auto Ds18b20CommandHandler::ProcessReadDeviceFamily(Command& cmd) -> void {
       if (cmd.sub_action == SubAction::None || cmd.sub_action == SubAction::TriggerSampling) {
         bool sample_result{true};
         for (std::reference_wrapper<one_wire::OneWireBus> ow_bus : one_wire_system_->GetAvailableBuses()) {
-          logger_.Verbose(F("[DS18B20 CmdHandler] Trigger temperature sampling on 1-wire bus %u"),
-                          ow_bus.get().GetId());
+          logger_.Verbose("[DS18B20 CmdHandler] Trigger temperature sampling on 1-wire bus %u", ow_bus.get().GetId());
           one_wire::Ds18b20 dummy_ds18b20{ow_bus.get(), one_wire::OneWireAddress{0}};
           sample_result &= dummy_ds18b20.SampleTemperature(/* skip_rom_select= */ true);
         }
@@ -135,7 +134,7 @@ auto Ds18b20CommandHandler::ProcessReadDeviceFamily(Command& cmd) -> void {
         }
         command_handler_->SendCommandResponse(cmd, response_json);
       } else {
-        logger_.Error(F("[DS18B20 CmdHandler] Unknown sub-action state"), cmd.sub_action);
+        logger_.Error("[DS18B20 CmdHandler] Unknown sub-action state", cmd.sub_action);
       }
     }
 

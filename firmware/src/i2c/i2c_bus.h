@@ -24,13 +24,13 @@ enum ErrorCode {
 
 /// @brief the ReadBuffer structure stores a pointer to a read buffer and its length
 struct ReadBuffer {
-  uint8_t *data;  ///< pointer to the read buffer
+  uint8_t* data;  ///< pointer to the read buffer
   size_t len;     ///< length of the buffer
 };
 
 /// @brief the WriteBuffer structure stores a pointer to a write buffer and its length
 struct WriteBuffer {
-  const uint8_t *data;  ///< pointer to the write buffer
+  const uint8_t* data;  ///< pointer to the write buffer
   size_t len;           ///< length of the buffer
 };
 
@@ -38,30 +38,30 @@ class I2CBus {
  public:
   virtual ~I2CBus() = default;
 
-  virtual ErrorCode read(uint8_t address, uint8_t *buffer, size_t len) {
+  virtual ErrorCode read(uint8_t address, uint8_t* buffer, size_t len) {
     ReadBuffer buf;
     buf.data = buffer;
     buf.len = len;
     return readv(address, &buf, 1);
   }
 
-  virtual ErrorCode readv(uint8_t address, ReadBuffer *buffers, size_t count) = 0;
+  virtual ErrorCode readv(uint8_t address, ReadBuffer* buffers, size_t count) = 0;
 
-  virtual ErrorCode write(uint8_t address, uint8_t const *buffer, size_t len) {
+  virtual ErrorCode write(uint8_t address, uint8_t const* buffer, size_t len) {
     return write(address, buffer, len, true);
   }
-  virtual ErrorCode write(uint8_t address, uint8_t const *buffer, size_t len, bool stop) {
+  virtual ErrorCode write(uint8_t address, uint8_t const* buffer, size_t len, bool stop) {
     WriteBuffer buf;
     buf.data = buffer;
     buf.len = len;
     return writev(address, &buf, 1, stop);
   }
 
-  virtual ErrorCode writev(uint8_t address, WriteBuffer *buffers, size_t cnt) {
+  virtual ErrorCode writev(uint8_t address, WriteBuffer* buffers, size_t cnt) {
     return writev(address, buffers, cnt, true);
   }
 
-  virtual ErrorCode writev(uint8_t address, WriteBuffer *buffers, size_t count, bool stop) = 0;
+  virtual ErrorCode writev(uint8_t address, WriteBuffer* buffers, size_t count, bool stop) = 0;
 
  protected:
   virtual auto Scan() -> std::vector<std::pair<uint8_t, bool>> {

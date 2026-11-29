@@ -8,7 +8,7 @@
 namespace owif {
 namespace i2c {
 
-ArduinoI2CBus::ArduinoI2CBus(TwoWire &two_wire, std::uint8_t sda_pin, std::uint8_t scl_pin, std::uint32_t frequency,
+ArduinoI2CBus::ArduinoI2CBus(TwoWire& two_wire, std::uint8_t sda_pin, std::uint8_t scl_pin, std::uint32_t frequency,
                              std::uint32_t timeout)
     : two_wire_{two_wire}, sda_pin_{sda_pin}, scl_pin_{scl_pin}, frequency_{frequency}, timeout_{timeout} {}
 
@@ -17,62 +17,61 @@ auto ArduinoI2CBus::Begin() -> bool {
   bool result{recovery_result_ == RECOVERY_COMPLETED};
 
   if (result) {
-    result &= two_wire_.begin(sda_pin_, scl_pin_);
+    result &= two_wire_.begin(sda_pin_, scl_pin_, frequency_);
 
     if (timeout_ > 0) {
       two_wire_.setTimeOut(timeout_ / 1000);  // unit: ms
     }
-    result &= two_wire_.setClock(frequency_);
 
     is_initialized_ = result;
   }
 
   if (!result) {
-    logger_.Error(F("[I2C] Arduino I2C bus setup failed"));
+    logger_.Error("[I2C] Arduino I2C bus setup failed");
   }
   return result;
 }
 
-ErrorCode ArduinoI2CBus::readv(uint8_t address, ReadBuffer *buffers, size_t cnt) {
+ErrorCode ArduinoI2CBus::readv(uint8_t address, ReadBuffer* buffers, size_t cnt) {
   // logging is only enabled with vv level, if warnings are shown the caller
   // should log them
   if (!is_initialized_) {
-    logger_.Error(F("[I2C] bus not initialized"));
+    logger_.Error("[I2C] bus not initialized");
     return ERROR_NOT_INITIALIZED;
   }
   size_t to_request = 0;
   for (size_t i = 0; i < cnt; i++) to_request += buffers[i].len;
   size_t ret = two_wire_.requestFrom(address, to_request, true);
   if (ret != to_request) {
-    logger_.Error(F("[I2C] Rx failed"));
+    logger_.Error("[I2C] Rx failed");
     return ERROR_TIMEOUT;
   }
 
   for (size_t i = 0; i < cnt; i++) {
-    const auto &buf = buffers[i];
+    const auto& buf = buffers[i];
     for (size_t j = 0; j < buf.len; j++) buf.data[j] = two_wire_.read();
   }
 
   return ERROR_OK;
 }
-ErrorCode ArduinoI2CBus::writev(uint8_t address, WriteBuffer *buffers, size_t cnt, bool stop) {
+ErrorCode ArduinoI2CBus::writev(uint8_t address, WriteBuffer* buffers, size_t cnt, bool stop) {
   // logging is only enabled with vv level, if warnings are shown the caller
   // should log them
   if (!is_initialized_) {
-    logger_.Error(F("[I2C] bus not initialized"));
+    logger_.Error("[I2C] bus not initialized");
     return ERROR_NOT_INITIALIZED;
   }
 
   two_wire_.beginTransmission(address);
   size_t written = 0;
   for (size_t i = 0; i < cnt; i++) {
-    const auto &buf = buffers[i];
+    const auto& buf = buffers[i];
     if (buf.len == 0)
       continue;
     size_t ret = two_wire_.write(buf.data, buf.len);
     written += ret;
     if (ret != buf.len) {
-      logger_.Error(F("[I2C] Tx failed"));
+      logger_.Error("[I2C] Tx failed");
       return ERROR_UNKNOWN;
     }
   }
@@ -82,18 +81,18 @@ ErrorCode ArduinoI2CBus::writev(uint8_t address, WriteBuffer *buffers, size_t cn
       return ERROR_OK;
     case 1:
       // transmit buffer not large enough
-      logger_.Error(F("[I2C] Tx failed: buffer not large enough"));
+      logger_.Error("[I2C] Tx failed: buffer not large enough");
       return ERROR_UNKNOWN;
     case 2:
     case 3:
-      logger_.Error(F("[I2C] Tx failed: not acknowledged"));
+      logger_.Error("[I2C] Tx failed: not acknowledged");
       return ERROR_NOT_ACKNOWLEDGED;
     case 5:
-      logger_.Error(F("[I2C] Tx failed: timeout"));
+      logger_.Error("[I2C] Tx failed: timeout");
       return ERROR_UNKNOWN;
     case 4:
     default:
-      logger_.Error(F("[I2C] Tx failed: unknown"));
+      logger_.Error("[I2C] Tx failed: unknown");
       return ERROR_UNKNOWN;
   }
 }

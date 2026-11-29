@@ -16,7 +16,7 @@ All notable changes to this project will be documented in this file.
 
 ### Dependencies
 * Replace the ESP8266 library ESPAsyncTCP with AsyncTCP for the ESP32
-* Bump platform espressif32 from 6.12.0 to 7.0.1
+* Bump platform espressif32 from 6.12.0 to 8.0.0 (Arduino core 3.3, ESP-IDF 5): about 300 KiB smaller firmware, as the Wi-Fi stack is no longer linked
 * Bump ArduinoJson from 7.4.2 to 7.4.3
 * Bump ESPAsyncWebServer from 3.10.1 to 3.11.1
 * Bump AsyncTCP from 3.4.10 to 3.6.1

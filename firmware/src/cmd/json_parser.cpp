@@ -31,7 +31,7 @@ auto JsonParser::ParseAddressing(JsonDocument const& json, CommandParam& device_
 
           result = true;
         } else {
-          logger.Error(F("[JsonParser] Failed to parse device_id string: %s"), device_id.c_str());
+          logger.Error("[JsonParser] Failed to parse device_id string: %s", device_id.c_str());
         }
 
       } else if (has_family_code_param) {
@@ -46,13 +46,13 @@ auto JsonParser::ParseAddressing(JsonDocument const& json, CommandParam& device_
         // not possible due to previous checks
       }
     } else {
-      logger.Error(F("[JsonParser] device_id or family_code must be exclusively available"));
+      logger.Error("[JsonParser] device_id or family_code must be exclusively available");
     }
   } else {
     if (not any_attribute_required) {
       result = true;
     } else {
-      logger.Error(F("[JsonParser] device_id or family_code must be set"));
+      logger.Error("[JsonParser] device_id or family_code must be set");
     }
   }
 

@@ -8,7 +8,7 @@ namespace ota {
 
 auto OtaSystem::Begin() -> bool {
   bool result{true};
-  logger_.Debug(F("[OTA] Setup..."));
+  logger_.Debug("[OTA] Setup...");
 
   ethernet::ethernet_g.OnConnectionStateChange(
       [this](ethernet::ConnectionState connection_state) { SetupOta(connection_state); });
@@ -26,7 +26,7 @@ auto OtaSystem::SetupOta(ethernet::ConnectionState connection_state) -> void {
     // Announce OTA under the configured hostname (same name as sent to the DHCP server)
     config::EthernetConfig const& ethernet_config{config::persistency_g.LoadEthernetConfig()};
 
-    logger_.Debug(F("[OTA] Ethernet connected. Setup OTA... | Port: %u Hostname: %s"), ota_config.GetPort(),
+    logger_.Debug("[OTA] Ethernet connected. Setup OTA... | Port: %u Hostname: %s", ota_config.GetPort(),
                   ethernet_config.GetHostname().c_str());
 
     // OTA Configuration
@@ -34,12 +34,12 @@ auto OtaSystem::SetupOta(ethernet::ConnectionState connection_state) -> void {
     ArduinoOTA.setPassword(ota_config.GetPassword().c_str());
     ArduinoOTA.setPort(ota_config.GetPort());
 
-    ArduinoOTA.onStart([this]() { logger_.Info(F("[OTA] Starting update...")); });
+    ArduinoOTA.onStart([this]() { logger_.Info("[OTA] Starting update..."); });
 
     ArduinoOTA.setRebootOnSuccess(false);  // Handled by onEnd()
     ArduinoOTA.onEnd([this]() {
-      logger_.Info(F("[OTA] Update finished. Restarting ..."));
-      logger_.Info(F("[OTA] >> RESTART Hardware <<"));
+      logger_.Info("[OTA] Update finished. Restarting ...");
+      logger_.Info("[OTA] >> RESTART Hardware <<");
       ESP.restart();
     });
 
@@ -52,16 +52,16 @@ auto OtaSystem::SetupOta(ethernet::ConnectionState connection_state) -> void {
       if (new_progress_percent != progress_percent) {
         progress_percent = new_progress_percent;
 
-        logger_.InfoNoLn(F("[OTA] Update in progress: %u%%\n"), progress_percent);
+        logger_.InfoNoLn("[OTA] Update in progress: %u%%\n", progress_percent);
       }
     });
 
-    ArduinoOTA.onError([this](ota_error_t error) { logger_.Error(F("[OTA] Error occurred: %X"), error); });
+    ArduinoOTA.onError([this](ota_error_t error) { logger_.Error("[OTA] Error occurred: %X", error); });
 
     ArduinoOTA.begin();
 
   } else if (connection_state == ethernet::ConnectionState::kDisconnected) {
-    logger_.Info(F("[OTA] Ethernet disconnected. Stopping OTA..."));
+    logger_.Info("[OTA] Ethernet disconnected. Stopping OTA...");
     ArduinoOTA.end();
   }
 }
