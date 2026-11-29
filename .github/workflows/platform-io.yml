@@ -25,6 +25,24 @@ jobs:
         working-directory: ./firmware
         run: ./format.sh --check
 
+  testsuite-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install ruff
+        # Same version as the lint group in firmware/test/pyproject.toml: formatting differs between ruff versions
+        run: pip install ruff==0.14.3
+      - name: Check formatting of the testsuite
+        working-directory: ./firmware/test
+        run: ruff format --check --diff .
+      - name: Lint the testsuite
+        working-directory: ./firmware/test
+        run: ruff check --output-format github .
+
   build:
     runs-on: ubuntu-latest
 

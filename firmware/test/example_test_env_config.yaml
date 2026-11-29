@@ -1,3 +1,7 @@
+# Test environment of the 1w-If test suite.
+# Copy this file to test_env_config.yaml (not tracked by git) and adapt it to the board under test.
+
+# ---- MQTT tests: broker, topics and the 1-Wire devices connected to the board ----
 broker: "localhost"
 port: 1883
 username: "guest"
@@ -13,3 +17,18 @@ devices:
     channel: 3
   - device_id: "28.9F0945161301"
     channel: 4
+
+# ---- Web interface tests ----
+board:
+  host: owif # IP address or DNS name of the board under test (required, no default)
+web:
+  user: admin
+  password: 1w-If
+ota:
+  password: 1w-If # only used to check that no page shows it
+  firmware_image: ../.pio/build/wt32-eth01_espota/firmware.bin # relative to firmware/test
+timeouts:
+  restart_s: 60 # board answers again after a restart or upload
+  time_tolerance_s: 30 # log timestamps vs. the computer's clock
+browser:
+  executable_path: "" # empty: Playwright's own Chromium; e.g. /usr/bin/chromium as a fallback

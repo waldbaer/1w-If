@@ -364,16 +364,24 @@ Run tests
 ```
 cd test
 pdm install --dev
+pdm run install-browser
 
 # Create a test_env_config.yaml in the test directory
 cp example_test_env_config.yaml test_env_config.yaml
-# Adapt all MQTT / device settings test_env_config.yaml
+# Adapt the host of the board under test and all MQTT / device settings
 vim test_env_config.yaml
 
 # Execute tests
 pdm run tests
 # Alternative: with filter
 pdm run tests -k "<test name filter>"
+# Alternative: only MQTT or web interface tests
+pdm run tests tests/test_mqtt_*.py
+pdm run tests tests/test_web_*.py tests/test_browser_*.py
+# Alternative: without restarts and firmware uploads
+pdm run tests -m "not restart and not ota"
+# Alternative: with 30min session timeout test
+pdm run tests --run-slow
 
 # Lint/Format of test implementations
 pdm run lint

@@ -12,3 +12,7 @@ pdm.lock
 
 #MQTT environment config with passwords etc
 test_env_config.yaml
+
+# Playwright: screenshots and traces of failed tests, screenshots for the look review
+test-results/
+screenshots/
