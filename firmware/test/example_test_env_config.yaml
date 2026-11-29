@@ -26,7 +26,7 @@ web:
   password: 1w-If
 ota:
   password: 1w-If # only used to check that no page shows it
-  firmware_image: ../.pio/build/wt32-eth01_espota/firmware.bin # relative to firmware/test
+  firmware_image: ../.pio/build/owif_espota/firmware.bin # relative to firmware/test
 timeouts:
   restart_s: 60 # board answers again after a restart or upload
   time_tolerance_s: 30 # log timestamps vs. the computer's clock

@@ -48,7 +48,7 @@ class WebConfig:
 @dataclass(frozen=True)
 class OtaConfig:
     password: str = field(default="1w-If", repr=False)
-    firmware_image: Path = TEST_ROOT_DIR / "../.pio/build/wt32-eth01_espota/firmware.bin"
+    firmware_image: Path = TEST_ROOT_DIR / "../.pio/build/owif_espota/firmware.bin"
 
 
 @dataclass(frozen=True)
